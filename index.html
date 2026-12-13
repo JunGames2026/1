@@ -13,13 +13,14 @@
         
         body { background-color: var(--dark-bg); color: var(--text-color); min-height: 100vh; overflow-x: hidden; background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); background-size: 40px 40px; background-position: center center; padding-top: var(--nav-height); }
         
-        /* 全局滚动锁 */
         body.no-scroll { overflow: hidden; }
 
+        /* ================= 导航栏 ================= */
         .navbar { position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-height); background: rgba(8, 8, 10, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 42, 42, 0.4); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; z-index: 999; }
-        .nav-left { flex: 1; }
+        .nav-left { flex: 1; display: flex; align-items: center; }
         .nav-right { flex: 1; display: flex; justify-content: flex-end; align-items: center; }
         .nav-center { flex: 0 0 auto; display: flex; justify-content: center; align-items: center; height: 100%; padding: 5px 0; }
+        
         .nav-logo { height: auto; max-height: 42px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px rgba(255, 42, 42, 0.4)); pointer-events: none; -webkit-user-drag: none; user-select: none; }
         .logo-text-fallback { font-size: 1.8rem; font-weight: bold; color: #fff; text-shadow: 0 0 15px var(--primary-red); letter-spacing: 3px; pointer-events: none; user-select: none; }
         
@@ -32,7 +33,45 @@
         .dropdown-menu a { display: block; padding: 16px 20px; color: #ccc; text-decoration: none; font-size: 1rem; letter-spacing: 1px; transition: all 0.2s; cursor: pointer; }
         .dropdown-menu a:hover { background: var(--primary-red); color: #fff; padding-left: 25px; }
 
-        .poster-section { width: 100%; max-width: 800px; margin: 0 auto 30px; padding: 0 20px; }
+        /* ================= 彻底修复偏移的倒计时 ================= */
+        .countdown-line {
+            width: 100%;
+            padding: 8px 15px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 182, 193, 0.1) 20%, rgba(255, 105, 180, 0.2) 50%, rgba(255, 182, 193, 0.1) 80%, transparent 100%);
+            border-top: 1px solid rgba(255, 105, 180, 0.2);
+            border-bottom: 1px solid rgba(255, 105, 180, 0.2);
+            font-size: 0.85rem;
+            color: #ffb6c1;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: center;
+            align-items: center; /* 整体居中 */
+            gap: 12px;
+            backdrop-filter: blur(4px);
+        }
+        
+        #cd-timer {
+            display: inline-flex;
+            align-items: center; /* 修复：绝对垂直居中 */
+            gap: 10px;
+            line-height: 1;
+        }
+        
+        .cd-item {
+            display: inline-flex;
+            align-items: center; /* 修复：绝对垂直居中 */
+            gap: 3px;
+        }
+
+        .cd-num {
+            color: #ff1493;
+            font-weight: bold;
+            font-size: 1.15rem;
+            text-shadow: 0 0 8px rgba(255, 20, 147, 0.6);
+            transform: translateY(-1px); /* 🔴 核心微调：因为中英文字体基线不同，强行往上提1像素让视觉完全齐平 */
+        }
+
+        .poster-section { width: 100%; max-width: 800px; margin: 20px auto 30px; padding: 0 20px; }
         .poster-section img { width: 100%; border-radius: 0; border: 2px solid #333; box-shadow: 0 0 20px rgba(255, 42, 42, 0.3); display: none; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 
         .hero { text-align: center; padding: 20px 20px 40px; position: relative; }
@@ -77,15 +116,7 @@
         .admin-bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-position: center; filter: blur(10px) brightness(0.25); transform: scale(1.1); z-index: 1; }
         .admin-content { position: relative; z-index: 2; display: flex; align-items: center; width: 100%; gap: 20px; }
         
-        /* 🔴 终极防御：头像改为 div 背景图 */
-        .admin-avatar { 
-            width: 50px; height: 50px; border-radius: 50%; 
-            border: 2px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5); 
-            background-size: cover; background-position: center;
-            /* 彻底禁掉一切交互 */
-            pointer-events: none; 
-            user-select: none;
-        }
+        .admin-avatar { width: 50px; height: 50px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5); background-size: cover; background-position: center; pointer-events: none; user-select: none; }
         
         .admin-info { flex: 1; display: flex; justify-content: space-between; align-items: center; }
         .admin-name { font-size: 1.2rem; font-weight: bold; letter-spacing: 1px; }
@@ -131,6 +162,11 @@
             .admin-info { flex-direction: column; text-align: center; gap: 8px; }
             .admin-details { flex-direction: column; gap: 5px; }
             .drawer { max-width: 85%; }
+            
+            /* 手机端倒计时微调 */
+            .countdown-line { font-size: 0.8rem; padding: 6px 10px; gap: 8px; }
+            .cd-num { font-size: 1.05rem; }
+            #cd-timer { gap: 6px; }
         }
     </style>
 </head>
@@ -148,6 +184,16 @@
     </nav>
 
     <div id="dropdown-menu" class="dropdown-menu"></div>
+
+    <div class="countdown-line" id="countdown-wrapper" style="display:none;">
+        <span id="cd-title">距离元旦还有</span>
+        <span id="cd-timer">
+            <span class="cd-item"><span class="cd-num" id="cd-days">00</span>天</span>
+            <span class="cd-item"><span class="cd-num" id="cd-hours">00</span>时</span>
+            <span class="cd-item"><span class="cd-num" id="cd-mins">00</span>分</span>
+            <span class="cd-item"><span class="cd-num" id="cd-secs">00</span>秒</span>
+        </span>
+    </div>
 
     <section class="poster-section">
         <img id="poster-img" src="" alt="宣传海报">
@@ -206,6 +252,66 @@
 
         document.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
         document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+
+        function getSpringFestival(year) {
+            const springFestivals = { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03' };
+            return springFestivals[year] ? new Date(`${year}-${springFestivals[year]}T00:00:00`) : new Date(year, 1, 1); 
+        }
+
+        function updateCountdown() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const date = now.getDate();
+            const wrapper = document.getElementById('countdown-wrapper');
+            
+            let targetDate;
+            let title;
+            const springFestival = getSpringFestival(year);
+
+            if (now >= springFestival && month !== 11) {
+                wrapper.style.display = 'none';
+                return;
+            }
+
+            if (month === 0 && date === 1) {
+                wrapper.style.display = 'flex';
+                document.getElementById('cd-title').innerText = "元旦就是今天";
+                document.getElementById('cd-title').style.fontSize = '1.1rem';
+                document.getElementById('cd-title').style.color = '#ff1493';
+                document.getElementById('cd-title').style.fontWeight = 'bold';
+                document.getElementById('cd-timer').style.display = 'none';
+                return;
+            } else if (month === 0 && date > 1) {
+                targetDate = springFestival;
+                title = "距离春节还有";
+            } else {
+                targetDate = new Date(year + 1, 0, 1);
+                title = "距离元旦还有";
+            }
+            
+            wrapper.style.display = 'flex';
+            document.getElementById('cd-title').innerText = title;
+            document.getElementById('cd-title').style.fontSize = '';
+            document.getElementById('cd-title').style.color = '';
+            document.getElementById('cd-title').style.fontWeight = '';
+            document.getElementById('cd-timer').style.display = 'inline-flex';
+            
+            const diff = targetDate - now;
+            
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / 1000 / 60) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+            
+            document.getElementById('cd-days').innerText = days.toString().padStart(2, '0');
+            document.getElementById('cd-hours').innerText = hours.toString().padStart(2, '0');
+            document.getElementById('cd-mins').innerText = mins.toString().padStart(2, '0');
+            document.getElementById('cd-secs').innerText = secs.toString().padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
 
         const menuBtn = document.getElementById('menu-toggle');
         const dropdown = document.getElementById('dropdown-menu');
@@ -351,7 +457,6 @@
                 adminsRes.data.forEach(i => {
                     const div = document.createElement('div');
                     div.className = 'admin-card';
-                    // 🔴 核心修改：头像改用 div 背景图
                     div.innerHTML = `
                         <div class="admin-bg" style="background-image: url('${i.bg_url}')"></div>
                         <div class="admin-content">
