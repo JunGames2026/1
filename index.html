@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jun.Games | 独立游戏世界</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary-red: #ff2a2a; --dark-bg: #0f0f13; --darker-bg: #08080a;
+            --text-color: #e0e0e0; --grid-color: rgba(255, 42, 42, 0.1);
+            --nav-height: 85px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body {
+            background-color: var(--dark-bg); color: var(--text-color); min-height: 100vh; overflow-x: hidden;
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px; background-position: center center;
+            padding-top: var(--nav-height);
+        }
+
+        /* ================= 导航栏 ================= */
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-height);
+            background: rgba(8, 8, 10, 0.95); backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 42, 42, 0.4);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 20px; z-index: 999;
+        }
+        
+        .nav-left { flex: 1; }
+        .nav-right { flex: 1; display: flex; justify-content: flex-end; align-items: center; }
+        .nav-center { flex: 0 0 auto; display: flex; justify-content: center; align-items: center; height: 100%; padding: 5px 0; }
+        
+        .nav-logo {
+            height: auto; max-height: 42px; width: auto; object-fit: contain;
+            filter: drop-shadow(0 0 8px rgba(255, 42, 42, 0.4));
+            /* 🔒 绝对防御：鼠标穿透，禁用拖拽和选中 */
+            pointer-events: none; -webkit-user-drag: none; user-select: none;
+        }
+        .logo-text-fallback {
+            font-size: 1.8rem; font-weight: bold; color: #fff;
+            text-shadow: 0 0 15px var(--primary-red); letter-spacing: 3px;
+            pointer-events: none; user-select: none;
+        }
+
+        .menu-btn {
+            background: transparent; border: none; outline: none;
+            width: 40px; height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            gap: 6px; cursor: pointer; transition: 0.3s; padding: 5px;
+        }
+        .menu-btn span {
+            display: block; width: 25px; height: 2px; background-color: #fff;
+            transition: 0.3s;
+        }
+        .menu-btn:hover span { background-color: var(--primary-red); box-shadow: 0 0 10px var(--primary-red); }
+
+        /* ================= 下拉菜单 ================= */
+        .dropdown-menu {
+            position: fixed; top: calc(var(--nav-height) + 5px); right: 15px; width: 200px;
+            background: var(--darker-bg); 
+            border: 2px solid var(--primary-red); 
+            border-radius: 0; 
+            overflow: hidden; z-index: 998;
+            box-shadow: 0 10px 30px rgba(255, 42, 42, 0.2);
+            opacity: 0; transform: translateY(-10px); pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        .dropdown-menu.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        
+        .dropdown-menu a {
+            display: block; padding: 16px 20px; color: #ccc; text-decoration: none; font-size: 1rem; letter-spacing: 1px; transition: all 0.2s; cursor: pointer;
+        }
+        .dropdown-menu a:hover { background: var(--primary-red); color: #fff; padding-left: 25px; }
+
+        /* ================= 页面主体 ================= */
+        .poster-section { width: 100%; max-width: 800px; margin: 0 auto 30px; padding: 0 20px; }
+        
+        /* 🔒 封面图绝对防御 */
+        .poster-section img { 
+            width: 100%; 
+            border-radius: 0; 
+            border: 2px solid #333; 
+            box-shadow: 0 0 20px rgba(255, 42, 42, 0.3); 
+            display: none; 
+            pointer-events: none; /* 鼠标穿透 */
+            -webkit-user-drag: none; 
+            user-select: none;
+        }
+
+        .hero { text-align: center; padding: 20px 20px 40px; position: relative; }
+        .hero h1 { font-size: 4rem; color: #fff; text-shadow: 0 0 20px var(--primary-red), 0 0 40px var(--primary-red); margin-bottom: 10px; letter-spacing: 5px; }
+        
+        .hero p { font-size: 1.3rem; color: #ccc; margin-bottom: 40px; letter-spacing: 2px; }
+        
+        .btn-group { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+        
+        .btn { 
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 16px 40px; font-size: 1.1rem; font-weight: bold; text-decoration: none; 
+            color: #fff; 
+            background-color: #000000; 
+            border: 2px solid var(--primary-red); 
+            border-radius: 8px; 
+            transition: all 0.3s ease; 
+            cursor: pointer; letter-spacing: 1px; 
+            position: relative; overflow: hidden;
+            min-width: 180px;
+        }
+        
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(255, 42, 42, 0.6); }
+        
+        .rainbow-btn::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #00ffff, #0000ff, #8b00ff, #ff0000, #ff7f00, #ffff00, #00ff00, #00ffff, #0000ff, #8b00ff, #ff0000);
+            background-size: 200% 100%;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 0 0 20px rgba(255, 255, 255, 0.2);
+            opacity: 0.9; animation: rainbow-flow 4s linear infinite; transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .rainbow-btn:hover::after { opacity: 1; box-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 25px rgba(255, 255, 255, 0.4); }
+        
+        @keyframes rainbow-flow {
+            0% { background-position: 100% 0; }
+            100% { background-position: -100% 0; }
+        }
+
+        .btn-rules { 
+            border-color: #00ffcc; color: #00ffcc; background: #000000; margin-top: 10px; border-radius: 8px;
+        }
+        .btn-rules:hover { background: #00ffcc; color: #000; box-shadow: 0 0 20px #00ffcc; transform: translateY(-2px); }
+
+        .section-title { text-align: center; font-size: 2rem; margin-bottom: 30px; color: #fff; border-bottom: 2px solid var(--primary-red); display: inline-block; padding-bottom: 10px; left: 50%; position: relative; transform: translateX(-50%); letter-spacing: 2px; }
+        
+        /* ================= 游戏列表 (取消所有悬停效果) ================= */
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; padding: 0 40px 80px; max-width: 1200px; margin: 0 auto; }
+        
+        .game-card { 
+            background-color: #1a1a20; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 0; 
+            overflow: hidden; 
+            position: relative; 
+            aspect-ratio: 16/9; 
+            /* 移除 transition 和 hover 属性 */
+        }
+        
+        .game-card img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            display: block; 
+            /* 移除了透明度变化，直接全亮显示，且不可拖拽 */
+            -webkit-user-drag: none; 
+            pointer-events: none; /* 图片防右键 */
+        }
+        
+        .game-card .game-title { 
+            position: absolute; bottom: 0; left: 0; width: 100%; padding: 20px 15px 10px; 
+            background: linear-gradient(transparent, rgba(0,0,0,0.9)); color: #fff; 
+            font-weight: bold; font-size: 1.1rem; text-align: center; z-index: 10; 
+        }
+        
+        footer { text-align: center; padding: 25px 15px; background: var(--darker-bg); border-top: 1px solid #333; color: #888; line-height: 1.6; }
+        footer .footer-main-text { font-size: 0.75rem; margin-bottom: 10px; }
+        footer .footer-en-text { font-size: 0.65rem; color: #666; margin-bottom: 15px; }
+        footer .footer-copyright { border-top: 1px solid #333; padding-top: 15px; font-size: 0.75rem; }
+        footer .footer-designer { font-size: 0.65rem; color: #555; }
+
+        /* ================= 规则抽屉 ================= */
+        .drawer-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px);
+            z-index: 1000; opacity: 0; visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s;
+        }
+        .drawer-overlay.active { opacity: 1; visibility: visible; }
+
+        .drawer {
+            position: fixed; top: 0; right: 0; height: 100%; width: 100%; max-width: 420px;
+            background: var(--darker-bg);
+            border-left: 2px solid #00ffcc;
+            z-index: 1001; 
+            transform: translateX(100%);
+            opacity: 0; 
+            visibility: hidden; 
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease, visibility 0.4s;
+            display: flex; flex-direction: column;
+            box-shadow: -10px 0 30px rgba(0, 255, 204, 0.1);
+        }
+        .drawer.active { transform: translateX(0); opacity: 1; visibility: visible; }
+
+        .drawer-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 25px; border-bottom: 1px solid rgba(0, 255, 204, 0.2);
+            background: rgba(0, 255, 204, 0.05);
+        }
+        .drawer-title { 
+            font-size: 1.3rem; color: #00ffcc; 
+            text-shadow: 0 0 10px rgba(0,255,204,0.4); letter-spacing: 1px; 
+        }
+        .drawer-close { 
+            color: #888; font-size: 28px; cursor: pointer; transition: color 0.2s; 
+            line-height: 1;
+        }
+        .drawer-close:hover { color: var(--primary-red); }
+
+        .drawer-body {
+            padding: 25px; color: #ccc; line-height: 1.8; font-size: 1rem;
+            overflow-y: auto; flex: 1;
+            white-space: pre-wrap; 
+        }
+        .drawer-body::-webkit-scrollbar { width: 6px; }
+        .drawer-body::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        .drawer-body::-webkit-scrollbar-thumb:hover { background: #00ffcc; }
+
+        /* ================= 手机端适配 ================= */
+        @media (max-width: 768px) {
+            :root { --nav-height: 65px; }
+            .navbar { padding: 0 15px; }
+            .nav-logo { max-height: 32px; }
+            .logo-text-fallback { font-size: 1.3rem; }
+            .hero { padding: 20px 15px; }
+            .hero h1 { font-size: 2.5rem; letter-spacing: 2px; }
+            .hero p { font-size: 0.9rem; margin-bottom: 30px; letter-spacing: 1px; }
+            .btn-group { flex-direction: column; align-items: center; gap: 15px; margin-bottom: 20px; }
+            .btn { width: 100%; max-width: 300px; padding: 14px 20px; font-size: 1.1rem; }
+            .section-title { font-size: 1.5rem; margin-bottom: 20px; }
+            .games-grid { padding: 0 10px 50px; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .game-card .game-title { font-size: 0.85rem; padding: 15px 5px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .poster-section { padding: 0 15px; margin-bottom: 20px; }
+            .dropdown-menu { top: calc(var(--nav-height) + 5px); right: 10px; }
+            footer { padding: 20px 10px; }
+            footer .footer-main-text { font-size: 0.7rem; }
+            footer .footer-en-text { font-size: 0.6rem; }
+            footer .footer-copyright { font-size: 0.7rem; }
+            .drawer { max-width: 85%; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-left"></div>
+        <div class="nav-center">
+            <img id="nav-logo" src="https://ryxsshfedinaopcysleb.supabase.co/storage/v1/object/public/Photo/LOGO.png" alt="Logo" class="nav-logo">
+            <span id="nav-logo-text" class="logo-text-fallback" style="display:none;">Jun.Games</span>
+        </div>
+        <div class="nav-right">
+            <button id="menu-toggle" class="menu-btn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <div id="dropdown-menu" class="dropdown-menu"></div>
+
+    <section class="poster-section">
+        <img id="poster-img" src="" alt="宣传海报">
+    </section>
+
+    <section class="hero">
+        <h1>独立游戏世界</h1>
+        <p>独立游戏组队搭子交流群 & 语音服务器</p>
+        
+        <div class="btn-group">
+            <a id="btn-qq" href="#" target="_blank" class="btn rainbow-btn">加入 QQ 群</a>
+            <a id="btn-kook" href="#" target="_blank" class="btn">加入 KOOK 语音</a>
+        </div>
+        
+        <button id="btn-rules" class="btn btn-rules">查看规则</button>
+    </section>
+
+    <h2 class="section-title" id="games-section">我们在玩什么</h2>
+    
+    <section class="games-grid" id="games-container">
+        <div style="text-align: center; grid-column: 1 / -1; color: #888; padding: 50px 0;">正在从数据库读取数据...</div>
+    </section>
+
+    <footer>
+        <div class="footer-main-text">
+            本页面为 Jun. Games 独立游戏社群宣传，为非商业盈利性质的玩家交流平台。<br>
+            页面内展示的游戏封面图、截图及商标，其版权均归属各自游戏开发商及发行商所有。
+        </div>
+        
+        <div class="footer-en-text">
+            All game artwork, images, logos, and trademarks are the property of their respective owners.<br>
+            This website is a non-profit fan community and is not affiliated with any game developers.
+        </div>
+
+        <div class="footer-copyright">
+            &copy; 2026 Jun. Games. 
+            网页设计、原创图标及代码保留所有权利。<br>
+            <span class="footer-designer">Designed by Jun.Games</span>
+        </div>
+    </footer>
+
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+    <div class="drawer" id="rules-drawer">
+        <div class="drawer-header">
+            <div class="drawer-title" id="drawer-title">服务器规则</div>
+            <div class="drawer-close" id="drawer-close">&times;</div>
+        </div>
+        <div class="drawer-body" id="drawer-body">加载中...</div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://ryxsshfedinaopcysleb.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ5eHNzaGZlZGluYW9wY3lzbGViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMzU1MzYsImV4cCI6MjExMjcxMTUzNn0.3OuJUPctptxWgM6Bxgi9TYBI1xAEe4Qxn53oXrO8d9c';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // 全局拦截右键和拖拽事件 (作为双保险)
+        document.addEventListener('contextmenu', function(e) { if (e.target.tagName === 'IMG') e.preventDefault(); });
+        document.addEventListener('dragstart', function(e) { if (e.target.tagName === 'IMG') e.preventDefault(); });
+
+        const menuToggle = document.getElementById('menu-toggle');
+        const dropdownMenu = document.getElementById('dropdown-menu');
+        
+        menuToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdownMenu.classList.toggle('active');
+        });
+        document.addEventListener('click', () => { dropdownMenu.classList.remove('active'); });
+
+        // ================= 抽屉交互 =================
+        const drawer = document.getElementById('rules-drawer');
+        const drawerOverlay = document.getElementById('drawer-overlay');
+        const drawerClose = document.getElementById('drawer-close');
+        
+        function openDrawer() {
+            dropdownMenu.classList.remove('active');
+            drawer.classList.add('active');
+            drawerOverlay.classList.add('active');
+        }
+        
+        function closeDrawer() {
+            drawer.classList.remove('active');
+            drawerOverlay.classList.remove('active');
+        }
+
+        document.getElementById('btn-rules').addEventListener('click', openDrawer);
+        drawerClose.addEventListener('click', closeDrawer);
+        drawerOverlay.addEventListener('click', closeDrawer);
+
+        // ================= 加载数据 =================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            loadGames();
+            loadNavLinks();
+        });
+
+        async function loadSettings() {
+            const { data: settings, error } = await supabaseClient.from('site_settings').select('*');
+            if (error) return console.error('读取配置失败:', error);
+
+            const config = {};
+            settings.forEach(item => { config[item.key] = item.value; });
+
+            if (config['logo_image_url']) document.getElementById('nav-logo').src = config['logo_image_url'];
+            if (config['poster_image_url']) {
+                const posterImg = document.getElementById('poster-img');
+                posterImg.src = config['poster_image_url'];
+                posterImg.style.display = 'block';
+            }
+            if (config['kook_link']) document.getElementById('btn-kook').href = config['kook_link'];
+            if (config['qq_link']) document.getElementById('btn-qq').href = config['qq_link'];
+
+            if (config['rules_content']) {
+                if (config['rules_title']) document.getElementById('drawer-title').innerText = config['rules_title'];
+                document.getElementById('drawer-body').innerText = config['rules_content'];
+            }
+        }
+
+        async function loadNavLinks() {
+            const { data: links, error } = await supabaseClient
+                .from('nav_links')
+                .select('*')
+                .order('sort_order', { ascending: true });
+
+            if (error) return console.error('读取菜单失败:', error);
+
+            dropdownMenu.innerHTML = ''; 
+            links.forEach(item => {
+                const a = document.createElement('a');
+                a.innerText = item.title; 
+                
+                if (item.url === '#rules') {
+                    a.href = 'javascript:void(0)';
+                    a.addEventListener('click', (e) => { e.preventDefault(); openDrawer(); });
+                } 
+                else if (item.url.startsWith('#')) {
+                    a.href = item.url;
+                } 
+                else if (/^(http|https):\/\//i.test(item.url)) {
+                    a.href = item.url;
+                    a.target = '_blank';
+                } 
+                else {
+                    a.href = 'javascript:void(0)';
+                    a.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        document.getElementById('drawer-title').innerText = item.title;
+                        document.getElementById('drawer-body').innerText = item.url;
+                        openDrawer();
+                    });
+                }
+                dropdownMenu.appendChild(a);
+            });
+        }
+
+        async function loadGames() {
+            const container = document.getElementById('games-container');
+            const { data: games, error } = await supabaseClient.from('games').select('*').order('sort_order', { ascending: true });
+
+            if (error) {
+                container.innerHTML = '<div style="text-align: center; grid-column: 1 / -1; color: #ff2a2a;">游戏列表加载失败</div>';
+                return;
+            }
+            if (games.length === 0) {
+                container.innerHTML = '<div style="text-align: center; grid-column: 1 / -1; color: #888;">暂无游戏。</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            games.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.innerHTML = `
+                    <img src="${game.image_url}" loading="lazy" alt="${game.title}">
+                    <div class="game-title">${game.title}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
