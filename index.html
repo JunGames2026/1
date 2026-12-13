@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jun.Games | 独立游戏世界</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- 🔴 引入轻量级拼音库 -->
+    <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.18.2/dist/index.js"></script>
     <style>
         :root { --primary-red: #ff2a2a; --dark-bg: #0f0f13; --darker-bg: #08080a; --text-color: #e0e0e0; --grid-color: rgba(255, 42, 42, 0.1); --nav-height: 85px; }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -213,7 +215,6 @@
             if (!grid) return;
             grid.innerHTML = '';
             
-            // 渲染实际游戏卡片
             allGamesData.forEach(i => {
                 const div = document.createElement('div');
                 div.className = 'game-card';
@@ -221,7 +222,6 @@
                 grid.appendChild(div);
             });
 
-            // 精确获取当前 CSS 渲染的真实列数
             const computedStyle = window.getComputedStyle(grid);
             const cols = computedStyle.getPropertyValue('grid-template-columns').trim().split(' ').length;
             const colsCount = cols > 0 ? cols : 1;
@@ -229,7 +229,6 @@
             const remainder = allGamesData.length % colsCount;
             const placeholdersNeeded = remainder === 0 ? colsCount : colsCount - remainder;
 
-            // 补齐并多出整行虚线框
             for (let idx = 0; idx < placeholdersNeeded; idx++) {
                 const placeholder = document.createElement('div');
                 placeholder.className = 'game-card game-placeholder';
@@ -238,7 +237,6 @@
             }
         }
 
-        // 监听窗口尺寸变化，实时重新计算补齐
         let resizeTimer;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimer);
@@ -250,7 +248,7 @@
         async function init() {
             const [settingsRes, gamesRes, adminsRes, linksRes] = await Promise.all([
                 supabaseClient.from('site_settings').select('*'),
-                supabaseClient.from('games').select('*').order('sort_order', { ascending: true }),
+                supabaseClient.from('games').select('*'),
                 supabaseClient.from('admins').select('*').order('sort_order', { ascending: true }),
                 supabaseClient.from('nav_links').select('*').order('sort_order', { ascending: true })
             ]);
@@ -317,7 +315,13 @@
             }
 
             if (gamesRes.data) {
-                allGamesData = gamesRes.data;
+                // 🔴 核心修改：使用 pinyin-pro 提取首字母进行混排
+                allGamesData = gamesRes.data.sort((a, b) => {
+                    // 取首字母的拼音（比如 "怪物猎人" -> "g", "GTA" -> "g"）
+                    const pyA = window.pinyinPro.pinyin(a.title, { pattern: 'first', toneType: 'none' }).toLowerCase();
+                    const pyB = window.pinyinPro.pinyin(b.title, { pattern: 'first', toneType: 'none' }).toLowerCase();
+                    return pyA.localeCompare(pyB);
+                });
                 renderGames();
             }
 
