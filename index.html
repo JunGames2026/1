@@ -6,40 +6,22 @@
     <title>Jun.Games | 独立游戏世界</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        :root {
-            --primary-red: #ff2a2a; --dark-bg: #0f0f13; --darker-bg: #08080a;
-            --text-color: #e0e0e0; --grid-color: rgba(255, 42, 42, 0.1);
-            --nav-height: 85px;
-        }
+        :root { --primary-red: #ff2a2a; --dark-bg: #0f0f13; --darker-bg: #08080a; --text-color: #e0e0e0; --grid-color: rgba(255, 42, 42, 0.1); --nav-height: 85px; }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        
         html { scroll-behavior: smooth; }
+        body { background-color: var(--dark-bg); color: var(--text-color); min-height: 100vh; overflow-x: hidden; background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); background-size: 40px 40px; background-position: center center; padding-top: var(--nav-height); }
         
-        body {
-            background-color: var(--dark-bg); color: var(--text-color); min-height: 100vh; overflow-x: hidden;
-            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
-            background-size: 40px 40px; background-position: center center;
-            padding-top: var(--nav-height);
-        }
-
-        .navbar {
-            position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-height);
-            background: rgba(8, 8, 10, 0.95); backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(255, 42, 42, 0.4);
-            display: flex; justify-content: space-between; align-items: center; padding: 0 20px; z-index: 999;
-        }
-        
+        .navbar { position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-height); background: rgba(8, 8, 10, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 42, 42, 0.4); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; z-index: 999; }
         .nav-left { flex: 1; }
         .nav-right { flex: 1; display: flex; justify-content: flex-end; align-items: center; }
         .nav-center { flex: 0 0 auto; display: flex; justify-content: center; align-items: center; height: 100%; padding: 5px 0; }
-        
         .nav-logo { height: auto; max-height: 42px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px rgba(255, 42, 42, 0.4)); pointer-events: none; -webkit-user-drag: none; user-select: none; }
         .logo-text-fallback { font-size: 1.8rem; font-weight: bold; color: #fff; text-shadow: 0 0 15px var(--primary-red); letter-spacing: 3px; pointer-events: none; user-select: none; }
-
+        
         .menu-btn { background: transparent; border: none; outline: none; width: 40px; height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; cursor: pointer; transition: 0.3s; padding: 5px; }
         .menu-btn span { display: block; width: 25px; height: 2px; background-color: #fff; transition: 0.3s; }
         .menu-btn:hover span { background-color: var(--primary-red); box-shadow: 0 0 10px var(--primary-red); }
-
+        
         .dropdown-menu { position: fixed; top: calc(var(--nav-height) + 5px); right: 15px; width: 200px; background: var(--darker-bg); border: 2px solid var(--primary-red); border-radius: 0; overflow: hidden; z-index: 998; box-shadow: 0 10px 30px rgba(255, 42, 42, 0.2); opacity: 0; transform: translateY(-10px); pointer-events: none; transition: all 0.3s ease; }
         .dropdown-menu.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
         .dropdown-menu a { display: block; padding: 16px 20px; color: #ccc; text-decoration: none; font-size: 1rem; letter-spacing: 1px; transition: all 0.2s; cursor: pointer; }
@@ -52,38 +34,44 @@
         .hero h1 { font-size: 4rem; color: #fff; text-shadow: 0 0 20px var(--primary-red), 0 0 40px var(--primary-red); margin-bottom: 10px; letter-spacing: 5px; }
         .hero p { font-size: 1.3rem; color: #ccc; margin-bottom: 40px; letter-spacing: 2px; }
         
-        .btn-group { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
-        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 16px 40px; font-size: 1.1rem; font-weight: bold; text-decoration: none; color: #fff; background-color: #000000; border: 2px solid var(--primary-red); border-radius: 8px; transition: all 0.3s ease; cursor: pointer; letter-spacing: 1px; position: relative; overflow: hidden; min-width: 180px; }
+        .btn-group { display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: nowrap; margin-bottom: 20px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 14px 30px; font-size: 1.1rem; font-weight: bold; text-decoration: none; color: #fff; background-color: #000000; border: 2px solid var(--primary-red); border-radius: 8px; transition: all 0.3s ease; cursor: pointer; letter-spacing: 1px; position: relative; overflow: hidden; min-width: 160px; }
         .btn:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(255, 42, 42, 0.6); }
         
         .rainbow-btn::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #00ffff, #0000ff, #8b00ff, #ff0000, #ff7f00, #ffff00, #00ff00, #00ffff, #0000ff, #8b00ff, #ff0000); background-size: 200% 100%; box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); opacity: 0.9; animation: rainbow-flow 4s linear infinite; pointer-events: none; }
         .rainbow-btn:hover::after { opacity: 1; }
         @keyframes rainbow-flow { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 
-        .btn-rules { border-color: #00ffcc; color: #00ffcc; background: #000000; margin-top: 10px; border-radius: 8px; }
+        .btn-rules { border-color: #00ffcc; color: #00ffcc; background: #000000; }
         .btn-rules:hover { background: #00ffcc; color: #000; box-shadow: 0 0 20px #00ffcc; transform: translateY(-2px); }
 
         .section-header { display: flex; justify-content: center; margin-bottom: 30px; }
         .section-title { font-size: 2rem; color: #fff; border-bottom: 2px solid var(--primary-red); padding-bottom: 10px; letter-spacing: 2px; scroll-margin-top: calc(var(--nav-height) + 20px); }
         
-        .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; padding: 0 40px 60px; max-width: 1200px; margin: 0 auto; }
+        .games-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0 40px 60px; max-width: 1200px; margin: 0 auto; }
         .game-card { background-color: #1a1a20; border: 1px solid rgba(255, 255, 255, 0.1); overflow: hidden; position: relative; aspect-ratio: 16/9; }
         .game-card img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; pointer-events: none; }
         .game-card .game-title { position: absolute; bottom: 0; left: 0; width: 100%; padding: 20px 15px 10px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); color: #fff; font-weight: bold; font-size: 1.1rem; text-align: center; z-index: 10; }
 
-        .admins-grid { max-width: 800px; margin: 0 auto 80px; padding: 0 20px; display: flex; flex-direction: column; gap: 15px; }
+        .game-placeholder { display: flex; justify-content: center; align-items: center; background-color: transparent; border: 1px dashed rgba(255, 42, 42, 0.4); }
+        .dots { display: flex; gap: 8px; }
+        .dots span { display: block; width: 8px; height: 8px; border-radius: 50%; background-color: var(--primary-red); animation: dot-blink 1.5s infinite ease-in-out; }
         
-        .admin-card { 
-            position: relative; height: 80px; border-radius: 8px; border: 2px solid #333; 
-            overflow: hidden; display: flex; align-items: center; padding: 0 20px; 
-            transition: border-color 0.3s, box-shadow 0.3s;
+        .dots span:nth-child(1) { animation-delay: 0s; }
+        .dots span:nth-child(2) { animation-delay: 0.5s; }
+        .dots span:nth-child(3) { animation-delay: 1s; }
+        
+        @keyframes dot-blink {
+            0%, 30% { opacity: 1; box-shadow: 0 0 10px var(--primary-red); }
+            40%, 100% { opacity: 0.2; box-shadow: none; }
         }
+
+        .admins-grid { max-width: 800px; margin: 0 auto 80px; padding: 0 20px; display: flex; flex-direction: column; gap: 15px; }
+        .admin-card { position: relative; height: 80px; border-radius: 8px; border: 2px solid #333; overflow: hidden; display: flex; align-items: center; padding: 0 20px; transition: border-color 0.3s, box-shadow 0.3s; }
         .admin-card:hover { border-color: var(--primary-red); box-shadow: 0 0 15px rgba(255, 42, 42, 0.3); }
-        
         .admin-bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-position: center; filter: blur(10px) brightness(0.25); transform: scale(1.1); z-index: 1; }
         .admin-content { position: relative; z-index: 2; display: flex; align-items: center; width: 100%; gap: 20px; }
         .admin-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
-        
         .admin-info { flex: 1; display: flex; justify-content: space-between; align-items: center; }
         .admin-name { font-size: 1.2rem; font-weight: bold; letter-spacing: 1px; }
         .admin-details { display: flex; gap: 10px; font-size: 0.9rem; color: #ccc; }
@@ -105,19 +93,24 @@
         .drawer-close:hover { color: var(--primary-red); }
         .drawer-body { padding: 25px; color: #ccc; line-height: 1.8; font-size: 1rem; overflow-y: auto; flex: 1; white-space: pre-wrap; }
 
+        @media (max-width: 1024px) {
+            .games-grid { grid-template-columns: repeat(3, 1fr); padding: 0 20px 50px; }
+            .btn-group { flex-wrap: wrap; }
+        }
+
         @media (max-width: 768px) {
             :root { --nav-height: 65px; }
             .navbar { padding: 0 15px; }
             .nav-logo { max-height: 32px; }
             .hero h1 { font-size: 2.5rem; }
-            .btn-group { flex-direction: column; align-items: center; gap: 15px; margin-bottom: 20px; }
+            .btn-group { flex-direction: column; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
             .btn { width: 100%; max-width: 300px; padding: 14px 20px; }
             .section-title { font-size: 1.5rem; }
             .games-grid { padding: 0 15px 40px; grid-template-columns: repeat(2, 1fr); gap: 10px; }
             .game-card .game-title { font-size: 0.85rem; padding: 15px 5px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .dots span { width: 6px; height: 6px; }
             .poster-section { padding: 0 15px; }
             .dropdown-menu { right: 10px; }
-            
             .admin-card { height: auto; padding: 15px; }
             .admin-content { flex-direction: column; gap: 10px; }
             .admin-info { flex-direction: column; text-align: center; gap: 8px; }
@@ -131,8 +124,8 @@
     <nav class="navbar">
         <div class="nav-left"></div>
         <div class="nav-center">
-            <img id="nav-logo" src="https://ryxsshfedinaopcysleb.supabase.co/storage/v1/object/public/Photo/LOGO.png" alt="Logo" class="nav-logo">
-            <span id="nav-logo-text" class="logo-text-fallback" style="display:none;">Jun.Games</span>
+            <img id="nav-logo" src="" alt="Logo" class="nav-logo">
+            <span id="nav-logo-text" class="logo-text-fallback">Jun.Games</span>
         </div>
         <div class="nav-right">
             <button id="menu-toggle" class="menu-btn"><span></span><span></span><span></span></button>
@@ -146,32 +139,29 @@
     </section>
 
     <section class="hero">
-        <h1>独立游戏世界</h1>
-        <p>独立游戏组队搭子交流群 & 语音服务器</p>
+        <h1 id="hero-title"></h1>
+        <p id="hero-subtitle"></p>
+        
         <div class="btn-group">
             <a id="btn-qq" href="#" target="_blank" class="btn rainbow-btn">加入 QQ 群</a>
             <a id="btn-kook" href="#" target="_blank" class="btn">加入 KOOK 语音</a>
+            <button id="btn-rules" class="btn btn-rules">查看规则</button>
         </div>
-        <button id="btn-rules" class="btn btn-rules">查看规则</button>
     </section>
 
     <div class="section-header">
         <h2 class="section-title" id="games-section">我们在玩什么</h2>
     </div>
-    <section class="games-grid" id="games-container">
-        <div style="text-align: center; grid-column: 1 / -1; color: #888; padding: 50px 0;">加载中...</div>
-    </section>
+    <section class="games-grid" id="games-container"></section>
 
     <div class="section-header">
-        <h2 class="section-title" id="admins-section">管理人员</h2>
+        <h2 class="section-title" id="admins-section">管理团队</h2>
     </div>
-    <section class="admins-grid" id="admins-container">
-        <div style="text-align: center; color: #888; padding: 20px 0;">加载中...</div>
-    </section>
+    <section class="admins-grid" id="admins-container"></section>
 
     <footer>
         <div class="footer-main-text">
-            本页面为 Jun. Games 独立游戏社群宣传，为非商业盈利性质的玩家交流平台。<br>
+            本页面为 Jun.Games 独立游戏社群宣传，为非商业盈利性质的玩家交流平台。<br>
             页面内展示的游戏封面图、截图及商标，其版权均归属各自游戏开发商及发行商所有。
         </div>
         <div class="footer-en-text">
@@ -179,7 +169,7 @@
             This website is a non-profit fan community and is not affiliated with any game developers.
         </div>
         <div class="footer-copyright">
-            &copy; 2026 Jun. Games. 原创图标及标识保留所有权利。<br>
+            &copy; 2026 Jun.Games. 网页设计、原创图标及代码保留所有权利。<br>
             <span class="footer-designer">Designed by Jun.Games</span>
         </div>
     </footer>
@@ -190,7 +180,7 @@
             <div class="drawer-title" id="drawer-title">规则</div>
             <div class="drawer-close" id="drawer-close">&times;</div>
         </div>
-        <div class="drawer-body" id="drawer-body">加载中...</div>
+        <div class="drawer-body" id="drawer-body"></div>
     </div>
 
     <script>
@@ -204,19 +194,58 @@
 
         const menuBtn = document.getElementById('menu-toggle');
         const dropdown = document.getElementById('dropdown-menu');
-        menuBtn.addEventListener('click', e => { e.stopPropagation(); dropdown.classList.toggle('active'); });
-        document.addEventListener('click', () => dropdown.classList.remove('active'));
-
         const drawer = document.getElementById('rules-drawer');
         const overlay = document.getElementById('drawer-overlay');
-        const closeBtn = document.getElementById('drawer-close');
-        
+
+        menuBtn.onclick = e => { e.stopPropagation(); dropdown.classList.toggle('active'); };
+        document.onclick = () => dropdown.classList.remove('active');
+
         function openDrawer() { dropdown.classList.remove('active'); drawer.classList.add('active'); overlay.classList.add('active'); }
         function closeDrawer() { drawer.classList.remove('active'); overlay.classList.remove('active'); }
-        
-        document.getElementById('btn-rules').addEventListener('click', openDrawer);
-        closeBtn.addEventListener('click', closeDrawer);
-        overlay.addEventListener('click', closeDrawer);
+        document.getElementById('btn-rules').onclick = openDrawer;
+        document.getElementById('drawer-close').onclick = closeDrawer;
+        overlay.onclick = closeDrawer;
+
+        let allGamesData = [];
+
+        function renderGames() {
+            const grid = document.getElementById('games-container');
+            if (!grid) return;
+            grid.innerHTML = '';
+            
+            // 渲染实际游戏卡片
+            allGamesData.forEach(i => {
+                const div = document.createElement('div');
+                div.className = 'game-card';
+                div.innerHTML = `<img src="${i.image_url}" loading="lazy"><div class="game-title">${i.title}</div>`;
+                grid.appendChild(div);
+            });
+
+            // 精确获取当前 CSS 渲染的真实列数
+            const computedStyle = window.getComputedStyle(grid);
+            const cols = computedStyle.getPropertyValue('grid-template-columns').trim().split(' ').length;
+            const colsCount = cols > 0 ? cols : 1;
+
+            const remainder = allGamesData.length % colsCount;
+            const placeholdersNeeded = remainder === 0 ? colsCount : colsCount - remainder;
+
+            // 补齐并多出整行虚线框
+            for (let idx = 0; idx < placeholdersNeeded; idx++) {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'game-card game-placeholder';
+                placeholder.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>';
+                grid.appendChild(placeholder);
+            }
+        }
+
+        // 监听窗口尺寸变化，实时重新计算补齐
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (allGamesData.length > 0) renderGames();
+            }, 200);
+        });
 
         async function init() {
             const [settingsRes, gamesRes, adminsRes, linksRes] = await Promise.all([
@@ -228,41 +257,58 @@
 
             if (settingsRes.data) {
                 const config = {};
-                settingsRes.data.forEach(item => config[item.key] = item.value);
-                if (config['logo_image_url']) document.getElementById('nav-logo').src = config['logo_image_url'];
+                settingsRes.data.forEach(i => config[i.key] = i.value);
+                
+                if (config['logo_image_url']) {
+                    document.getElementById('nav-logo').src = config['logo_image_url'];
+                    document.getElementById('nav-logo').style.display = 'block';
+                    document.getElementById('nav-logo-text').style.display = 'none';
+                }
                 if (config['poster_image_url']) {
-                    const poster = document.getElementById('poster-img');
-                    poster.src = config['poster_image_url'];
-                    poster.style.display = 'block';
+                    const p = document.getElementById('poster-img');
+                    p.src = config['poster_image_url'];
+                    p.style.display = 'block';
                 }
                 if (config['kook_link']) document.getElementById('btn-kook').href = config['kook_link'];
                 if (config['qq_link']) document.getElementById('btn-qq').href = config['qq_link'];
-                if (config['rules_content']) {
-                    if (config['rules_title']) document.getElementById('drawer-title').innerText = config['rules_title'];
-                    document.getElementById('drawer-body').innerText = config['rules_content'];
+                
+                const dt = document.getElementById('drawer-title');
+                const db = document.getElementById('drawer-body');
+                if (config['rules_title']) dt.innerText = config['rules_title'];
+                if (config['rules_content']) db.innerText = config['rules_content'];
+
+                const hTitle = document.getElementById('hero-title');
+                if (config['hero_title'] !== undefined) {
+                    if (!config['hero_title'].trim()) hTitle.style.display = 'none';
+                    else hTitle.innerText = config['hero_title'];
+                }
+
+                const hSub = document.getElementById('hero-subtitle');
+                if (config['hero_subtitle'] !== undefined) {
+                    if (!config['hero_subtitle'].trim()) hSub.style.display = 'none';
+                    else hSub.innerText = config['hero_subtitle'];
                 }
             }
 
             if (linksRes.data) {
                 dropdown.innerHTML = '';
-                linksRes.data.forEach(item => {
+                linksRes.data.forEach(i => {
                     const a = document.createElement('a');
-                    a.innerText = item.title;
-                    if (item.url === '#rules') {
+                    a.innerText = i.title;
+                    if (i.url === '#rules') {
                         a.href = 'javascript:void(0)';
-                        a.onclick = (e) => { e.preventDefault(); openDrawer(); };
-                    } else if (item.url.startsWith('#')) {
-                        a.href = item.url;
+                        a.onclick = e => { e.preventDefault(); openDrawer(); };
+                    } else if (i.url.startsWith('#')) {
+                        a.href = i.url;
                         a.onclick = () => dropdown.classList.remove('active');
-                    } else if (/^(http|https):\/\//i.test(item.url)) {
-                        a.href = item.url;
-                        a.target = '_blank';
+                    } else if (/^(http|https):\/\//i.test(i.url)) {
+                        a.href = i.url; a.target = '_blank';
                     } else {
                         a.href = 'javascript:void(0)';
-                        a.onclick = (e) => {
+                        a.onclick = e => {
                             e.preventDefault();
-                            document.getElementById('drawer-title').innerText = item.title;
-                            document.getElementById('drawer-body').innerText = item.url;
+                            dt.innerText = i.title;
+                            db.innerText = i.url;
                             openDrawer();
                         };
                     }
@@ -271,31 +317,25 @@
             }
 
             if (gamesRes.data) {
-                const grid = document.getElementById('games-container');
-                grid.innerHTML = '';
-                gamesRes.data.forEach(game => {
-                    const div = document.createElement('div');
-                    div.className = 'game-card';
-                    div.innerHTML = `<img src="${game.image_url}" loading="lazy"><div class="game-title">${game.title}</div>`;
-                    grid.appendChild(div);
-                });
+                allGamesData = gamesRes.data;
+                renderGames();
             }
 
             if (adminsRes.data) {
                 const grid = document.getElementById('admins-container');
                 grid.innerHTML = '';
-                adminsRes.data.forEach(admin => {
+                adminsRes.data.forEach(i => {
                     const div = document.createElement('div');
                     div.className = 'admin-card';
                     div.innerHTML = `
-                        <div class="admin-bg" style="background-image: url('${admin.bg_url}')"></div>
+                        <div class="admin-bg" style="background-image: url('${i.bg_url}')"></div>
                         <div class="admin-content">
-                            <img src="${admin.avatar_url}" class="admin-avatar" loading="lazy">
+                            <img src="${i.avatar_url}" class="admin-avatar" loading="lazy">
                             <div class="admin-info">
-                                <div class="admin-name">${admin.name}</div>
+                                <div class="admin-name">${i.name}</div>
                                 <div class="admin-details">
-                                    <span>QQ: ${admin.qq_number || '未公开'}</span>
-                                    <span>KOOK: ${admin.kook_nickname || '未公开'}</span>
+                                    <span>QQ: ${i.qq_number || '暂无'}</span>
+                                    <span>KOOK: ${i.kook_nickname || '暂无'}</span>
                                 </div>
                             </div>
                         </div>
