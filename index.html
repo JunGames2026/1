@@ -5,14 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jun.Games | 独立游戏世界</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- 🔴 引入轻量级拼音库 -->
     <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.18.2/dist/index.js"></script>
     <style>
         :root { --primary-red: #ff2a2a; --dark-bg: #0f0f13; --darker-bg: #08080a; --text-color: #e0e0e0; --grid-color: rgba(255, 42, 42, 0.1); --nav-height: 85px; }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         html { scroll-behavior: smooth; }
+        
         body { background-color: var(--dark-bg); color: var(--text-color); min-height: 100vh; overflow-x: hidden; background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); background-size: 40px 40px; background-position: center center; padding-top: var(--nav-height); }
         
+        /* 全局滚动锁 */
+        body.no-scroll { overflow: hidden; }
+
         .navbar { position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-height); background: rgba(8, 8, 10, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 42, 42, 0.4); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; z-index: 999; }
         .nav-left { flex: 1; }
         .nav-right { flex: 1; display: flex; justify-content: flex-end; align-items: center; }
@@ -73,7 +76,17 @@
         .admin-card:hover { border-color: var(--primary-red); box-shadow: 0 0 15px rgba(255, 42, 42, 0.3); }
         .admin-bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-position: center; filter: blur(10px) brightness(0.25); transform: scale(1.1); z-index: 1; }
         .admin-content { position: relative; z-index: 2; display: flex; align-items: center; width: 100%; gap: 20px; }
-        .admin-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+        
+        /* 🔴 终极防御：头像改为 div 背景图 */
+        .admin-avatar { 
+            width: 50px; height: 50px; border-radius: 50%; 
+            border: 2px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5); 
+            background-size: cover; background-position: center;
+            /* 彻底禁掉一切交互 */
+            pointer-events: none; 
+            user-select: none;
+        }
+        
         .admin-info { flex: 1; display: flex; justify-content: space-between; align-items: center; }
         .admin-name { font-size: 1.2rem; font-weight: bold; letter-spacing: 1px; }
         .admin-details { display: flex; gap: 10px; font-size: 0.9rem; color: #ccc; }
@@ -157,7 +170,7 @@
     <section class="games-grid" id="games-container"></section>
 
     <div class="section-header">
-        <h2 class="section-title" id="admins-section">管理团队</h2>
+        <h2 class="section-title" id="admins-section">管理人员</h2>
     </div>
     <section class="admins-grid" id="admins-container"></section>
 
@@ -171,7 +184,7 @@
             This website is a non-profit fan community and is not affiliated with any game developers.
         </div>
         <div class="footer-copyright">
-            &copy; 2026 Jun.Games. 网页设计、原创图标及代码保留所有权利。<br>
+            &copy; 2026 Jun.Games. 原创图标及标识保留所有权利。<br>
             <span class="footer-designer">Designed by Jun.Games</span>
         </div>
     </footer>
@@ -202,8 +215,17 @@
         menuBtn.onclick = e => { e.stopPropagation(); dropdown.classList.toggle('active'); };
         document.onclick = () => dropdown.classList.remove('active');
 
-        function openDrawer() { dropdown.classList.remove('active'); drawer.classList.add('active'); overlay.classList.add('active'); }
-        function closeDrawer() { drawer.classList.remove('active'); overlay.classList.remove('active'); }
+        function openDrawer() { 
+            dropdown.classList.remove('active'); 
+            drawer.classList.add('active'); 
+            overlay.classList.add('active'); 
+            document.body.classList.add('no-scroll'); 
+        }
+        function closeDrawer() { 
+            drawer.classList.remove('active'); 
+            overlay.classList.remove('active'); 
+            document.body.classList.remove('no-scroll'); 
+        }
         document.getElementById('btn-rules').onclick = openDrawer;
         document.getElementById('drawer-close').onclick = closeDrawer;
         overlay.onclick = closeDrawer;
@@ -315,9 +337,7 @@
             }
 
             if (gamesRes.data) {
-                // 🔴 核心修改：使用 pinyin-pro 提取首字母进行混排
                 allGamesData = gamesRes.data.sort((a, b) => {
-                    // 取首字母的拼音（比如 "怪物猎人" -> "g", "GTA" -> "g"）
                     const pyA = window.pinyinPro.pinyin(a.title, { pattern: 'first', toneType: 'none' }).toLowerCase();
                     const pyB = window.pinyinPro.pinyin(b.title, { pattern: 'first', toneType: 'none' }).toLowerCase();
                     return pyA.localeCompare(pyB);
@@ -331,10 +351,11 @@
                 adminsRes.data.forEach(i => {
                     const div = document.createElement('div');
                     div.className = 'admin-card';
+                    // 🔴 核心修改：头像改用 div 背景图
                     div.innerHTML = `
                         <div class="admin-bg" style="background-image: url('${i.bg_url}')"></div>
                         <div class="admin-content">
-                            <img src="${i.avatar_url}" class="admin-avatar" loading="lazy">
+                            <div class="admin-avatar" style="background-image: url('${i.avatar_url}')"></div>
                             <div class="admin-info">
                                 <div class="admin-name">${i.name}</div>
                                 <div class="admin-details">
