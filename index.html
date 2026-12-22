@@ -8,122 +8,218 @@
     <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.18.2/dist/index.js"></script>
     <style>
         :root { --primary-red: #ff2a2a; --dark-bg: #0f0f13; --darker-bg: #08080a; --text-color: #e0e0e0; --grid-color: rgba(255, 42, 42, 0.1); --nav-height: 85px; }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         html { scroll-behavior: smooth; }
-        
-        body { background-color: var(--dark-bg); color: var(--text-color); min-height: 100vh; overflow-x: hidden; background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); background-size: 40px 40px; background-position: center center; padding-top: var(--nav-height); }
-        
+        body {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: center center;
+            padding-top: var(--nav-height);
+        }
         body.no-scroll { overflow: hidden; }
 
-        /* ================= 导航栏 ================= */
-        .navbar { position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-height); background: rgba(8, 8, 10, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 42, 42, 0.4); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; z-index: 999; }
-        .nav-left { flex: 1; display: flex; align-items: center; }
+        /* 导航栏 */
+        .navbar { position: fixed; top: 0; left: 0; width: 100%; height: var(--nav-height); background: rgba(8, 8, 10, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 42, 42, 0.4); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; z-index: 999; box-sizing: border-box; }
+        .nav-left { flex: 1; display: flex; align-items: center; justify-content: flex-start; }
         .nav-right { flex: 1; display: flex; justify-content: flex-end; align-items: center; }
         .nav-center { flex: 0 0 auto; display: flex; justify-content: center; align-items: center; height: 100%; padding: 5px 0; }
-        
-        .nav-logo { height: auto; max-height: 42px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px rgba(255, 42, 42, 0.4)); pointer-events: none; -webkit-user-drag: none; user-select: none; }
-        .logo-text-fallback { font-size: 1.8rem; font-weight: bold; color: #fff; text-shadow: 0 0 15px var(--primary-red); letter-spacing: 3px; pointer-events: none; user-select: none; }
-        
+        .nav-logo { display: none; height: auto; max-height: 42px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px rgba(255, 42, 42, 0.4)); pointer-events: none; -webkit-user-drag: none; user-select: none; }
         .menu-btn { background: transparent; border: none; outline: none; width: 40px; height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; cursor: pointer; transition: 0.3s; padding: 5px; }
         .menu-btn span { display: block; width: 25px; height: 2px; background-color: #fff; transition: 0.3s; }
         .menu-btn:hover span { background-color: var(--primary-red); box-shadow: 0 0 10px var(--primary-red); }
-        
         .dropdown-menu { position: fixed; top: calc(var(--nav-height) + 5px); right: 15px; width: 200px; background: var(--darker-bg); border: 2px solid var(--primary-red); border-radius: 0; overflow: hidden; z-index: 998; box-shadow: 0 10px 30px rgba(255, 42, 42, 0.2); opacity: 0; transform: translateY(-10px); pointer-events: none; transition: all 0.3s ease; }
         .dropdown-menu.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
         .dropdown-menu a { display: block; padding: 16px 20px; color: #ccc; text-decoration: none; font-size: 1rem; letter-spacing: 1px; transition: all 0.2s; cursor: pointer; }
         .dropdown-menu a:hover { background: var(--primary-red); color: #fff; padding-left: 25px; }
 
-        /* ================= 彻底修复偏移的倒计时 ================= */
-        .countdown-line {
-            width: 100%;
-            padding: 8px 15px;
-            background: linear-gradient(90deg, transparent 0%, rgba(255, 182, 193, 0.1) 20%, rgba(255, 105, 180, 0.2) 50%, rgba(255, 182, 193, 0.1) 80%, transparent 100%);
-            border-top: 1px solid rgba(255, 105, 180, 0.2);
-            border-bottom: 1px solid rgba(255, 105, 180, 0.2);
-            font-size: 0.85rem;
-            color: #ffb6c1;
-            letter-spacing: 1px;
-            display: flex;
-            justify-content: center;
-            align-items: center; /* 整体居中 */
-            gap: 12px;
-            backdrop-filter: blur(4px);
+        /* 数据库状态圆点 */
+        .db-status {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: #ffcc00; box-shadow: 0 0 8px rgba(255, 204, 0, 0.85);
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+            flex: 0 0 auto; margin-left: 4px;
         }
-        
-        #cd-timer {
-            display: inline-flex;
-            align-items: center; /* 修复：绝对垂直居中 */
-            gap: 10px;
-            line-height: 1;
-        }
-        
-        .cd-item {
-            display: inline-flex;
-            align-items: center; /* 修复：绝对垂直居中 */
-            gap: 3px;
+        .db-status[data-state="pending"] { animation: db-pulse 1.4s ease-in-out infinite; }
+        .db-status[data-state="ok"] { background: #00ff88; box-shadow: 0 0 8px rgba(0, 255, 136, 0.85); animation: none; }
+        .db-status[data-state="offline"] { background: #ff2a2a; box-shadow: 0 0 8px rgba(255, 42, 42, 0.85); animation: none; }
+        @keyframes db-pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
         }
 
-        .cd-num {
-            color: #ff1493;
-            font-weight: bold;
-            font-size: 1.15rem;
-            text-shadow: 0 0 8px rgba(255, 20, 147, 0.6);
-            transform: translateY(-1px); /* 🔴 核心微调：因为中英文字体基线不同，强行往上提1像素让视觉完全齐平 */
-        }
+        /* 倒计时 */
+        .countdown-line { width: 100%; padding: 8px 15px; background: linear-gradient(90deg, transparent 0%, rgba(255, 182, 193, 0.1) 20%, rgba(255, 105, 180, 0.2) 50%, rgba(255, 182, 193, 0.1) 80%, transparent 100%); border-top: 1px solid rgba(255, 105, 180, 0.2); border-bottom: 1px solid rgba(255, 105, 180, 0.2); font-size: 0.85rem; color: #ffb6c1; letter-spacing: 1px; display: flex; justify-content: center; align-items: center; gap: 12px; backdrop-filter: blur(4px); box-sizing: border-box; }
+        #cd-timer { display: inline-flex; align-items: center; gap: 10px; line-height: 1; }
+        .cd-item { display: inline-flex; align-items: center; gap: 3px; }
+        .cd-num { color: #ff1493; font-weight: bold; font-size: 1.15rem; text-shadow: 0 0 8px rgba(255, 20, 147, 0.6); transform: translateY(-1px); }
 
-        .poster-section { width: 100%; max-width: 800px; margin: 20px auto 30px; padding: 0 20px; }
+        .poster-section { width: 100%; max-width: 800px; margin: 20px auto 30px; padding: 0 20px; box-sizing: border-box; }
         .poster-section img { width: 100%; border-radius: 0; border: 2px solid #333; box-shadow: 0 0 20px rgba(255, 42, 42, 0.3); display: none; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 
-        .hero { text-align: center; padding: 20px 20px 40px; position: relative; }
+        .hero { width: 100%; text-align: center; padding: 20px 20px 40px; position: relative; box-sizing: border-box; }
         .hero h1 { font-size: 4rem; color: #fff; text-shadow: 0 0 20px var(--primary-red), 0 0 40px var(--primary-red); margin-bottom: 10px; letter-spacing: 5px; }
         .hero p { font-size: 1.3rem; color: #ccc; margin-bottom: 40px; letter-spacing: 2px; }
-        
         .btn-group { display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: nowrap; margin-bottom: 20px; }
         .btn { display: inline-flex; align-items: center; justify-content: center; padding: 14px 30px; font-size: 1.1rem; font-weight: bold; text-decoration: none; color: #fff; background-color: #000000; border: 2px solid var(--primary-red); border-radius: 8px; transition: all 0.3s ease; cursor: pointer; letter-spacing: 1px; position: relative; overflow: hidden; min-width: 160px; }
         .btn:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(255, 42, 42, 0.6); }
-        
         .rainbow-btn::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #00ffff, #0000ff, #8b00ff, #ff0000, #ff7f00, #ffff00, #00ff00, #00ffff, #0000ff, #8b00ff, #ff0000); background-size: 200% 100%; box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); opacity: 0.9; animation: rainbow-flow 4s linear infinite; pointer-events: none; }
         .rainbow-btn:hover::after { opacity: 1; }
         @keyframes rainbow-flow { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
-
         .btn-rules { border-color: #00ffcc; color: #00ffcc; background: #000000; }
         .btn-rules:hover { background: #00ffcc; color: #000; box-shadow: 0 0 20px #00ffcc; transform: translateY(-2px); }
+        .btn-activity { border-color: #ffb347; color: #ffb347; background: #000000; }
+        .btn-activity:hover { background: #ffb347; color: #000; box-shadow: 0 0 20px rgba(255, 179, 71, 0.6); transform: translateY(-2px); }
 
-        .section-header { display: flex; justify-content: center; margin-bottom: 30px; }
+        .activity-entry { display: flex; justify-content: center; margin: -6px 0 16px; }
+
+        .section-header { display: flex; justify-content: center; margin-bottom: 30px; width: 100%; }
         .section-title { font-size: 2rem; color: #fff; border-bottom: 2px solid var(--primary-red); padding-bottom: 10px; letter-spacing: 2px; scroll-margin-top: calc(var(--nav-height) + 20px); }
-        
-        .games-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0 40px 60px; max-width: 1200px; margin: 0 auto; }
+
+        /* 游戏区：加 width: 100% 防止在 flex 纵向布局中被收缩 */
+        .games-grid { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0 40px 60px; max-width: 1200px; margin: 0 auto; box-sizing: border-box; }
         .game-card { background-color: #1a1a20; border: 1px solid rgba(255, 255, 255, 0.1); overflow: hidden; position: relative; aspect-ratio: 16/9; }
         .game-card img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; pointer-events: none; }
         .game-card .game-title { position: absolute; bottom: 0; left: 0; width: 100%; padding: 20px 15px 10px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); color: #fff; font-weight: bold; font-size: 1.1rem; text-align: center; z-index: 10; }
-
         .game-placeholder { display: flex; justify-content: center; align-items: center; background-color: transparent; border: 1px dashed rgba(255, 42, 42, 0.4); }
         .dots { display: flex; gap: 8px; }
         .dots span { display: block; width: 8px; height: 8px; border-radius: 50%; background-color: var(--primary-red); animation: dot-blink 1.5s infinite ease-in-out; }
-        
         .dots span:nth-child(1) { animation-delay: 0s; }
         .dots span:nth-child(2) { animation-delay: 0.5s; }
         .dots span:nth-child(3) { animation-delay: 1s; }
-        
-        @keyframes dot-blink {
-            0%, 30% { opacity: 1; box-shadow: 0 0 10px var(--primary-red); }
-            40%, 100% { opacity: 0.2; box-shadow: none; }
-        }
+        @keyframes dot-blink { 0%, 30% { opacity: 1; box-shadow: 0 0 10px var(--primary-red); } 40%, 100% { opacity: 0.2; box-shadow: none; } }
 
-        .admins-grid { max-width: 800px; margin: 0 auto 80px; padding: 0 20px; display: flex; flex-direction: column; gap: 15px; }
-        .admin-card { position: relative; height: 80px; border-radius: 8px; border: 2px solid #333; overflow: hidden; display: flex; align-items: center; padding: 0 20px; transition: border-color 0.3s, box-shadow 0.3s; }
-        .admin-card:hover { border-color: var(--primary-red); box-shadow: 0 0 15px rgba(255, 42, 42, 0.3); }
+        /* 管理人员：全宽卡片 */
+        .admins-grid { width: 100%; max-width: 800px; margin: 0 auto 80px; padding: 0 20px; display: flex; flex-direction: column; align-items: stretch; gap: 15px; box-sizing: border-box; }
+        .admin-card { width: 100%; position: relative; height: 80px; border-radius: 8px; border: 2px solid #333; overflow: hidden; display: flex; align-items: center; padding: 0 20px; box-sizing: border-box; }
+        .admin-card:hover { border-color: #333; box-shadow: none; }
         .admin-bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-position: center; filter: blur(10px) brightness(0.25); transform: scale(1.1); z-index: 1; }
         .admin-content { position: relative; z-index: 2; display: flex; align-items: center; width: 100%; gap: 20px; }
-        
-        .admin-avatar { width: 50px; height: 50px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5); background-size: cover; background-position: center; pointer-events: none; user-select: none; }
-        
-        .admin-info { flex: 1; display: flex; justify-content: space-between; align-items: center; }
+        .admin-avatar { width: 50px; height: 50px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5); background-size: cover; background-position: center; pointer-events: none; user-select: none; flex: 0 0 auto; }
+        .admin-info { flex: 1; display: flex; justify-content: space-between; align-items: center; min-width: 0; }
         .admin-name { font-size: 1.2rem; font-weight: bold; letter-spacing: 1px; }
         .admin-details { display: flex; gap: 10px; font-size: 0.9rem; color: #ccc; }
         .admin-details span { background: rgba(0, 0, 0, 0.6); padding: 5px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); }
+        .admin-details span:hover { border-color: rgba(255,255,255,0.1); box-shadow: none; }
 
-        footer { text-align: center; padding: 25px 15px; background: var(--darker-bg); border-top: 1px solid #333; color: #888; line-height: 1.6; }
+        /* 成长历程 */
+        .timeline { position: relative; width: 100%; max-width: 1080px; margin: 0 auto 90px; padding: 10px 20px 0; --tl-axis: 50%; box-sizing: border-box; }
+        .timeline::before { content: ''; position: absolute; top: 0; bottom: 28px; left: var(--tl-axis); width: 2px; transform: translateX(-50%); background: linear-gradient(to bottom, rgba(255, 42, 42, 0) 0%, rgba(255, 42, 42, 0.45) 10%, rgba(255, 42, 42, 0.9) 55%, var(--primary-red) 100%); border-radius: 2px; }
+        .timeline::after { content: ''; position: absolute; bottom: 12px; left: var(--tl-axis); width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 16px solid var(--primary-red); transform: translateX(-50%); filter: drop-shadow(0 0 8px rgba(255, 42, 42, 0.85)); z-index: 3; }
+        .tl-beam { position: absolute; top: 0; bottom: 28px; left: var(--tl-axis); width: 2px; transform: translateX(-50%); background-image: linear-gradient(to bottom, transparent 0%, rgba(255, 120, 120, 0) 25%, rgba(255, 170, 170, 0.85) 45%, #ffffff 50%, rgba(255, 170, 170, 0.85) 55%, rgba(255, 120, 120, 0) 75%, transparent 100%); background-size: 100% 190px; background-repeat: no-repeat; background-position: 0 -210px; filter: drop-shadow(0 0 7px rgba(255, 42, 42, 0.85)); pointer-events: none; z-index: 1; animation: tl-beam-sweep 7.5s ease-in-out infinite; }
+        @keyframes tl-beam-sweep { 0% { background-position: 0 -210px; opacity: 0; } 6% { opacity: 1; } 68% { background-position: 0 calc(100% + 210px); opacity: 1; } 72%, 100% { background-position: 0 calc(100% + 210px); opacity: 0; } }
+        .tl-item { position: relative; width: 50%; padding: 0 44px 42px 0; text-align: right; }
+        .tl-item:nth-child(even) { left: 50%; padding: 0 0 42px 44px; text-align: left; }
+        .tl-item::before { content: ''; box-sizing: border-box; position: absolute; top: 6px; right: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--dark-bg); border: 2px solid var(--primary-red); box-shadow: 0 0 0 4px rgba(255, 42, 42, 0.1), 0 0 12px rgba(255, 42, 42, 0.9); z-index: 2; }
+        .tl-item:nth-child(even)::before { left: -7px; right: auto; }
+        .tl-card { display: block; width: 100%; background: transparent; border: none; border-radius: 0; padding: 0; box-shadow: none; }
+        .tl-card:hover { transform: none; border-color: transparent; box-shadow: none; }
+        .tl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .tl-item:nth-child(odd) .tl-head { justify-content: flex-end; }
+        .tl-item:nth-child(even) .tl-head { justify-content: flex-start; }
+        .tl-date { font-size: 0.95rem; font-weight: 700; color: #ff6b6b; letter-spacing: 0.8px; background: transparent; border: none; padding: 0; line-height: 1.4; }
+        .tl-tag { font-size: 0.72rem; letter-spacing: 0.5px; color: #00ffcc; background: rgba(0, 255, 204, 0.06); border: 1px solid rgba(0, 255, 204, 0.25); border-radius: 3px; padding: 2px 8px; line-height: 1.4; }
+        .tl-divider { width: 100%; height: 1px; background: linear-gradient(90deg, rgba(255, 42, 42, 0.55), rgba(255, 42, 42, 0.15)); margin-bottom: 12px; }
+        .tl-item:nth-child(odd) .tl-divider { background: linear-gradient(270deg, rgba(255, 42, 42, 0.55), rgba(255, 42, 42, 0.15)); }
+        .tl-title { font-size: 1.02rem; font-weight: 700; color: #fff; letter-spacing: 0.4px; margin-bottom: 6px; }
+        .tl-desc { font-size: 0.9rem; color: #a0a0ae; line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
+
+        /* 脱机/加载遮罩 */
+        .offline-overlay {
+            position: fixed; inset: 0; background: rgba(8, 8, 10, 0.94); backdrop-filter: blur(8px);
+            z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 24px; text-align: center; opacity: 1; visibility: visible;
+            transition: opacity 0.55s ease, visibility 0.55s ease, backdrop-filter 0.55s ease;
+        }
+        .offline-overlay.hide { opacity: 0; visibility: hidden; pointer-events: none; backdrop-filter: blur(0px); }
+        .offline-card {
+            max-width: 430px; width: 100%; background: linear-gradient(145deg, #16161c, #0f0f13);
+            border: 1px solid rgba(255, 42, 42, 0.35); border-radius: 12px; padding: 36px 28px 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 42, 42, 0.08);
+            transform: translateY(0) scale(1); opacity: 1;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+        }
+        .offline-overlay.hide .offline-card { transform: translateY(12px) scale(0.96); opacity: 0; }
+        .offline-icon { font-size: 2.2rem; margin-bottom: 16px; color: var(--primary-red); filter: drop-shadow(0 0 10px rgba(255, 42, 42, 0.5)); }
+        .offline-message { font-size: 1rem; color: #e0e0e0; line-height: 1.7; margin-bottom: 24px; letter-spacing: 0.5px; }
+        .offline-retry-btn { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--primary-red); background: rgba(255, 42, 42, 0.08); color: #fff; cursor: pointer; transition: all 0.3s ease; margin: 0 auto; }
+        .offline-retry-btn:hover { background: var(--primary-red); box-shadow: 0 0 20px rgba(255, 42, 42, 0.6); }
+        .offline-retry-btn svg { width: 22px; height: 22px; }
+        .offline-retry-btn.spinning svg { animation: offline-spin 0.8s linear infinite; }
+        @keyframes offline-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .offline-error-code { position: fixed; left: 16px; bottom: 14px; font-size: 11px; color: #5a5a66; letter-spacing: 0.5px; z-index: 2001; user-select: none; pointer-events: none; }
+
+        /* 基础模式按钮 */
+        .basic-mode-btn {
+            display: block; margin: 18px auto 0; padding: 11px 20px;
+            background: transparent; border: 1px solid rgba(0, 255, 204, 0.45);
+            color: #00ffcc; border-radius: 8px; cursor: pointer;
+            font-size: 0.92rem; letter-spacing: 0.5px; transition: all 0.25s ease;
+        }
+        .basic-mode-btn:hover { background: rgba(0, 255, 204, 0.08); box-shadow: 0 0 16px rgba(0, 255, 204, 0.18); }
+
+        /* 基础模式内容 */
+        .basic-mode-panel {
+            display: none;
+            max-width: 520px;
+            width: calc(100% - 30px);
+            margin: 40px auto 34px;
+            padding: 30px 26px;
+            background: linear-gradient(145deg, #16161c, #0f0f13);
+            border: 1px solid rgba(255, 42, 42, 0.35);
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            text-align: center;
+        }
+        body.basic-mode .basic-mode-panel { display: block; }
+        .basic-mode-title { font-size: 1.35rem; color: #fff; font-weight: 700; letter-spacing: 2px; margin-bottom: 6px; }
+        .basic-mode-subtitle { font-size: 0.82rem; color: #8a8a96; margin-bottom: 22px; letter-spacing: 0.5px; }
+        .basic-info-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+        .basic-info-item { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; }
+        .basic-label { font-size: 0.9rem; color: #aaa; letter-spacing: 0.5px; }
+        .basic-value { font-size: 1.05rem; color: #fff; font-weight: 700; letter-spacing: 1px; }
+
+        body.basic-mode .poster-section,
+        body.basic-mode .hero,
+        body.basic-mode .countdown-line,
+        body.basic-mode .section-header,
+        body.basic-mode .games-grid,
+        body.basic-mode .admins-grid,
+        body.basic-mode .timeline,
+        body.basic-mode .activity-entry { display: none !important; }
+
+        /* 在线成功提示 */
+        .online-toast {
+            position: fixed; top: calc(var(--nav-height) + 14px); left: 50%;
+            transform: translateX(-50%) translateY(-14px); z-index: 2002;
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 11px 18px; background: #0b0b0e; border: 1px solid rgba(0, 255, 204, 0.35);
+            border-radius: 8px; color: #e0e0e0; font-size: 0.92rem; letter-spacing: 0.5px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.55), 0 0 18px rgba(0,255,204,0.12);
+            opacity: 0; pointer-events: none; transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .online-toast::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #00ffcc; box-shadow: 0 0 10px #00ffcc; }
+        .online-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .online-toast.error { border-color: rgba(255, 42, 42, 0.45); box-shadow: 0 12px 30px rgba(0,0,0,0.55), 0 0 18px rgba(255,42,42,0.12); }
+        .online-toast.error::before { background: var(--primary-red); box-shadow: 0 0 10px var(--primary-red); }
+
+        footer {
+            width: 100%;
+            margin-top: auto;
+            text-align: center;
+            padding: 25px 15px;
+            background: var(--darker-bg);
+            border-top: 1px solid #333;
+            color: #888;
+            line-height: 1.6;
+            box-sizing: border-box;
+        }
         footer .footer-main-text { font-size: 0.75rem; margin-bottom: 10px; }
         footer .footer-en-text { font-size: 0.65rem; color: #666; margin-bottom: 15px; }
         footer .footer-copyright { border-top: 1px solid #333; padding-top: 15px; font-size: 0.75rem; }
@@ -133,7 +229,7 @@
         .drawer-overlay.active { opacity: 1; visibility: visible; }
         .drawer { position: fixed; top: 0; right: 0; height: 100%; width: 100%; max-width: 420px; background: var(--darker-bg); border-left: 2px solid #00ffcc; z-index: 1001; transform: translateX(100%); opacity: 0; visibility: hidden; transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease, visibility 0.4s; display: flex; flex-direction: column; }
         .drawer.active { transform: translateX(0); opacity: 1; visibility: visible; }
-        .drawer-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 25px; border-bottom: 1px solid rgba(0, 255, 204, 0.2); background: rgba(0, 255, 204, 0.05); }
+        .drawer-header { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 20px 25px; border-bottom: 1px solid rgba(0, 255, 204, 0.2); background: rgba(0, 255, 204, 0.05); }
         .drawer-title { font-size: 1.3rem; color: #00ffcc; }
         .drawer-close { color: #888; font-size: 28px; cursor: pointer; line-height: 1; }
         .drawer-close:hover { color: var(--primary-red); }
@@ -148,35 +244,184 @@
             :root { --nav-height: 65px; }
             .navbar { padding: 0 15px; }
             .nav-logo { max-height: 32px; }
-            .hero h1 { font-size: 2.5rem; }
-            .btn-group { flex-direction: column; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
-            .btn { width: 100%; max-width: 300px; padding: 14px 20px; }
-            .section-title { font-size: 1.5rem; }
-            .games-grid { padding: 0 15px 40px; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-            .game-card .game-title { font-size: 0.85rem; padding: 15px 5px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .dots span { width: 6px; height: 6px; }
-            .poster-section { padding: 0 15px; }
-            .dropdown-menu { right: 10px; }
-            .admin-card { height: auto; padding: 15px; }
-            .admin-content { flex-direction: column; gap: 10px; }
-            .admin-info { flex-direction: column; text-align: center; gap: 8px; }
-            .admin-details { flex-direction: column; gap: 5px; }
-            .drawer { max-width: 85%; }
-            
-            /* 手机端倒计时微调 */
-            .countdown-line { font-size: 0.8rem; padding: 6px 10px; gap: 8px; }
+
+            .countdown-line { font-size: 0.8rem; padding: 6px 10px; gap: 8px; flex-wrap: wrap; }
             .cd-num { font-size: 1.05rem; }
             #cd-timer { gap: 6px; }
+
+            .poster-section { padding: 0 15px; }
+            .hero { padding: 16px 15px 32px; }
+            .hero h1 { font-size: 2.5rem; }
+            .btn-group { flex-direction: column; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+            .btn { width: 100%; max-width: 300px; padding: 14px 20px; }
+            .activity-entry { margin: 0 auto 16px; }
+
+            .section-title { font-size: 1.5rem; }
+            .games-grid { width: 100%; padding: 0 15px 40px; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .game-card .game-title { font-size: 0.85rem; padding: 15px 5px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .dots span { width: 6px; height: 6px; }
+            .dropdown-menu { right: 10px; }
+
+            .admins-grid { width: 100%; padding: 0 15px; margin-bottom: 60px; }
+            .admin-card { width: 100%; height: auto; padding: 16px 14px; }
+            .admin-content { flex-direction: column; gap: 10px; }
+            .admin-info { flex-direction: column; text-align: center; gap: 8px; }
+            .admin-details { flex-direction: column; gap: 6px; align-items: center; }
+            .admin-details span { width: 100%; max-width: 240px; text-align: center; box-sizing: border-box; }
+
+            .drawer { max-width: 85%; }
+
+            .timeline { --tl-axis: 50%; padding: 10px 15px 0; margin-bottom: 60px; }
+            .tl-item { padding: 0 24px 32px 0; }
+            .tl-item:nth-child(even) { padding: 0 0 32px 24px; }
+            .tl-item::before { top: 4px; }
+            .tl-head { gap: 6px; }
+            .tl-date { font-size: 0.8rem; }
+            .tl-tag { font-size: 0.65rem; padding: 1px 6px; }
+            .tl-title { font-size: 0.92rem; }
+            .tl-desc { font-size: 0.8rem; line-height: 1.65; }
+            .tl-divider { margin-bottom: 8px; }
+
+            .offline-card { padding: 28px 20px 24px; }
+            .offline-message { font-size: 0.92rem; }
+            .offline-error-code { left: 12px; bottom: 10px; font-size: 10px; }
+            .online-toast { top: calc(var(--nav-height) + 10px); font-size: 0.85rem; padding: 10px 15px; }
+
+            .basic-mode-panel { margin: 24px auto 22px; padding: 24px 18px; width: calc(100% - 30px); }
+            .basic-mode-title { font-size: 1.15rem; }
+            .basic-info-item { padding: 11px 12px; }
+            .basic-label { font-size: 0.82rem; }
+            .basic-value { font-size: 0.96rem; }
+            .basic-mode-btn { width: 100%; max-width: 260px; margin-top: 14px; }
+        }
+
+        /* ================= 活动中心 ================= */
+        #activity-drawer .drawer-body {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: stretch;
+            white-space: normal;
+        }
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: stretch;
+            gap: 12px;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            white-space: normal;
+        }
+        .activity-empty { padding: 30px 10px; text-align: center; color: #777; font-size: 0.9rem; letter-spacing: 0.5px; }
+        .activity-item { width: 100%; padding: 14px 16px; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; background: rgba(0,0,0,0.3); cursor: pointer; transition: all 0.25s ease; position: relative; overflow: hidden; box-sizing: border-box; }
+        .activity-item:hover { border-color: rgba(255,179,71,0.55); background: rgba(255,179,71,0.05); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+        .activity-item-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+        .activity-item-title { font-size: 1.05rem; color: #fff; font-weight: 700; letter-spacing: 0.5px; }
+        .activity-item-badge { flex: 0 0 auto; font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,179,71,0.5); color: #ffb347; background: rgba(255,179,71,0.08); letter-spacing: 0.5px; }
+        .activity-item-badge.unlocked { border-color: rgba(0,255,136,0.5); color: #00ff88; background: rgba(0,255,136,0.08); }
+        .activity-item-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .activity-item-type { font-size: 0.66rem; padding: 2px 8px; border-radius: 3px; border: 1px solid rgba(0,255,204,0.25); color: #00ffcc; background: rgba(0,255,204,0.05); letter-spacing: 0.5px; }
+        .activity-item-type.milestone { border-color: rgba(255,179,71,0.35); color: #ffb347; background: rgba(255,179,71,0.05); }
+        .activity-item-desc { font-size: 0.82rem; color: #aaa; margin-bottom: 10px; line-height: 1.5; }
+
+        .activity-item-progress { position: relative; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 8px; }
+        .activity-item-progress-fill { position: relative; height: 100%; width: 0; background: linear-gradient(90deg,#ff2a2a,#ffb347); border-radius: 999px; transition: width 0.6s ease; overflow: hidden; }
+        .activity-item-progress-fill.unlocked { background: linear-gradient(90deg,#00ff88,#00ffcc); }
+        .activity-item-progress-shine { position: absolute; top: 0; bottom: 0; width: 45%; left: -45%; background: linear-gradient(90deg,transparent,rgba(255,255,255,0.85),transparent); filter: drop-shadow(0 0 6px rgba(255,255,255,0.5)); pointer-events: none; animation: activity-shine 5s ease-in-out infinite; }
+
+        .activity-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .activity-item-meta { font-size: 0.75rem; color: #777; }
+        .activity-item-btn { padding: 7px 14px; background: #000; border: 1px solid rgba(255,179,71,0.5); color: #ffb347; border-radius: 6px; cursor: pointer; font-size: 0.82rem; letter-spacing: 0.5px; transition: all 0.2s ease; white-space: nowrap; }
+        .activity-item-btn:hover { background: rgba(255,179,71,0.12); box-shadow: 0 0 12px rgba(255,179,71,0.25); }
+
+        /* 全屏活动详情页 */
+        .activity-detail {
+            position: fixed; inset: 0; z-index: 1200;
+            background: var(--dark-bg);
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            display: flex; flex-direction: column;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        .activity-detail.active { opacity: 1; visibility: visible; pointer-events: auto; }
+
+        /* 顶部栏：与主导航栏同高、同内边距、同左中右布局 */
+        .activity-detail-bar {
+            flex: 0 0 auto;
+            width: 100%;
+            height: var(--nav-height);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background: rgba(8, 8, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 179, 71, 0.3);
+            box-sizing: border-box;
+        }
+        .activity-detail-bar-left { flex: 1; display: flex; align-items: center; justify-content: flex-start; min-width: 0; }
+        .activity-detail-bar-center { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 5px 0; }
+        .activity-detail-bar-right { flex: 1; display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
+
+        .activity-detail-back { background: transparent; border: 1px solid rgba(255,179,71,0.5); color: #ffb347; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 0.9rem; letter-spacing: 0.5px; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
+        .activity-detail-back:hover { background: rgba(255,179,71,0.1); box-shadow: 0 0 12px rgba(255,179,71,0.25); }
+        .activity-detail-bar-title { font-size: 1rem; color: #ffb347; letter-spacing: 1px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60vw; text-align: center; }
+
+        .activity-detail-body { flex: 1; overflow-y: auto; padding: 32px 20px 60px; display: flex; justify-content: center; }
+        .activity-detail-inner { width: 100%; max-width: 720px; box-sizing: border-box; }
+        .activity-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+        .activity-detail-name { font-size: 2rem; color: #fff; font-weight: 700; letter-spacing: 2px; text-shadow: 0 0 20px rgba(255,179,71,0.25); word-break: break-word; }
+        .activity-detail-badge { flex: 0 0 auto; font-size: 0.8rem; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(255,179,71,0.5); color: #ffb347; background: rgba(255,179,71,0.08); letter-spacing: 1px; }
+        .activity-detail-badge.unlocked { border-color: rgba(0,255,136,0.5); color: #00ff88; background: rgba(0,255,136,0.08); }
+        .activity-detail-tag { display: inline-block; font-size: 0.7rem; padding: 3px 10px; border-radius: 3px; border: 1px solid rgba(255,179,71,0.35); color: #ffb347; background: rgba(255,179,71,0.05); letter-spacing: 0.5px; margin-bottom: 8px; }
+        .activity-detail-sub { font-size: 0.85rem; color: #777; letter-spacing: 1px; margin-bottom: 24px; }
+        .activity-detail-unlock { padding: 20px; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; background: linear-gradient(145deg,#16161c,#0f0f13); margin-bottom: 24px; }
+        .activity-detail-unlock-text { font-size: 1rem; color: #e0e0e0; margin-bottom: 14px; letter-spacing: 0.5px; }
+
+        .activity-detail-progress { position: relative; height: 12px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 10px; }
+        .activity-detail-progress-fill { position: relative; height: 100%; width: 0; background: linear-gradient(90deg,#ff2a2a,#ffb347); border-radius: 999px; transition: width 0.8s cubic-bezier(0.22,1,0.36,1); overflow: hidden; }
+        .activity-detail-progress-fill.unlocked { background: linear-gradient(90deg,#00ff88,#00ffcc); }
+        .activity-detail-progress-shine { position: absolute; top: 0; bottom: 0; width: 45%; left: -45%; background: linear-gradient(90deg,transparent,rgba(255,255,255,0.9),transparent); filter: drop-shadow(0 0 8px rgba(255,255,255,0.55)); pointer-events: none; animation: activity-shine 5s ease-in-out infinite; }
+        @keyframes activity-shine { 0% { left: -45%; opacity: 0; } 6% { opacity: 1; } 68% { left: 100%; opacity: 1; } 72%, 100% { left: 100%; opacity: 0; } }
+        .activity-detail-progress-text { font-size: 0.85rem; color: #aaa; letter-spacing: 0.5px; }
+
+        .activity-detail-section-title { font-size: 1rem; color: #00ffcc; letter-spacing: 1px; margin: 24px 0 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(0,255,204,0.2); }
+        .activity-detail-rules { font-size: 0.95rem; color: #ccc; line-height: 1.9; white-space: pre-wrap; word-break: break-word; }
+        .activity-detail-locked-tip { margin-top: 20px; padding: 14px 16px; border: 1px dashed rgba(255,179,71,0.35); color: #ffb347; font-size: 0.88rem; border-radius: 10px; background: rgba(255,179,71,0.05); line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+        .activity-detail-content { margin-top: 20px; padding: 18px; border-radius: 10px; border: 1px solid rgba(0,255,136,0.25); background: rgba(0,255,136,0.04); font-size: 0.95rem; color: #e0e0e0; line-height: 1.9; white-space: pre-wrap; word-break: break-word; }
+
+        /* 手机端比例修正 */
+        @media (max-width: 768px) {
+            .activity-entry { margin: 0 auto 16px; }
+
+            .activity-detail-bar { padding: 0 15px; }
+            .activity-detail-back { height: 36px; padding: 0 12px; font-size: 0.86rem; }
+            .activity-detail-bar-title { font-size: 0.98rem; max-width: 55vw; }
+
+            .activity-detail-body { padding: 20px 15px 40px; }
+            .activity-detail-inner { max-width: 100%; }
+            .activity-detail-head { flex-wrap: wrap; }
+            .activity-detail-name { font-size: 1.45rem; line-height: 1.3; letter-spacing: 1px; }
+            .activity-detail-unlock { padding: 16px; }
+            .activity-detail-progress { height: 10px; }
+
+            /* 活动卡片底部保持横向布局，避免按钮变成 100% 宽的大块 */
+            .activity-item-foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+            .activity-item-btn { width: auto; padding: 6px 12px; font-size: 0.78rem; }
         }
     </style>
 </head>
 <body>
 
     <nav class="navbar">
-        <div class="nav-left"></div>
+        <div class="nav-left">
+            <span id="db-status" class="db-status" data-state="pending" title="正在更新数据库…" aria-label="数据库状态"></span>
+        </div>
         <div class="nav-center">
             <img id="nav-logo" src="" alt="Logo" class="nav-logo">
-            <span id="nav-logo-text" class="logo-text-fallback">Jun.Games</span>
         </div>
         <div class="nav-right">
             <button id="menu-toggle" class="menu-btn"><span></span><span></span><span></span></button>
@@ -202,23 +447,48 @@
     <section class="hero">
         <h1 id="hero-title"></h1>
         <p id="hero-subtitle"></p>
-        
         <div class="btn-group">
             <a id="btn-qq" href="#" target="_blank" class="btn rainbow-btn">加入 QQ 群</a>
             <a id="btn-kook" href="#" target="_blank" class="btn">加入 KOOK 语音</a>
             <button id="btn-rules" class="btn btn-rules">查看规则</button>
         </div>
+        <div class="activity-entry">
+            <button id="btn-activity" class="btn btn-activity">活动中心</button>
+        </div>
     </section>
 
-    <div class="section-header">
+    <section id="basic-mode-panel" class="basic-mode-panel">
+        <div class="basic-mode-title">基础模式</div>
+        <div class="basic-mode-subtitle">当前处于离线状态，仅显示基础信息</div>
+        <div class="basic-info-grid">
+            <div class="basic-info-item">
+                <span class="basic-label">QQ群号</span>
+                <span class="basic-value">333733315</span>
+            </div>
+            <div class="basic-info-item">
+                <span class="basic-label">KOOK服务器号</span>
+                <span class="basic-value">36645184</span>
+            </div>
+        </div>
+        <button id="btn-rules-basic" class="btn btn-rules">查看规则</button>
+    </section>
+
+    <div class="section-header" id="games-header">
         <h2 class="section-title" id="games-section">我们在玩什么</h2>
     </div>
     <section class="games-grid" id="games-container"></section>
 
-    <div class="section-header">
-        <h2 class="section-title" id="admins-section">管理人员</h2>
+    <div class="section-header" id="admins-header">
+        <h2 class="section-title" id="admins-section">管理团队</h2>
     </div>
     <section class="admins-grid" id="admins-container"></section>
+
+    <div class="section-header" id="milestones-header">
+        <h2 class="section-title" id="milestones-section">成长历程</h2>
+    </div>
+    <section class="timeline" id="timeline-container">
+        <div class="tl-beam" aria-hidden="true"></div>
+    </section>
 
     <footer>
         <div class="footer-main-text">
@@ -244,18 +514,727 @@
         <div class="drawer-body" id="drawer-body"></div>
     </div>
 
+    <div class="drawer-overlay" id="activity-overlay"></div>
+    <div class="drawer" id="activity-drawer">
+        <div class="drawer-header">
+            <div class="drawer-title">活动中心</div>
+            <div class="drawer-close" id="activity-close">&times;</div>
+        </div>
+        <div class="drawer-body">
+            <div class="activity-list" id="activity-list"></div>
+        </div>
+    </div>
+
+    <div class="activity-detail" id="activity-detail">
+        <div class="activity-detail-bar">
+            <div class="activity-detail-bar-left">
+                <button class="activity-detail-back" id="activity-detail-back">← 返回</button>
+            </div>
+            <div class="activity-detail-bar-center">
+                <div class="activity-detail-bar-title" id="activity-detail-bar-title">活动详情</div>
+            </div>
+            <div class="activity-detail-bar-right"></div>
+        </div>
+        <div class="activity-detail-body">
+            <div class="activity-detail-inner" id="activity-detail-inner"></div>
+        </div>
+    </div>
+
+    <div id="offline-overlay" class="offline-overlay hide">
+        <div class="offline-card">
+            <div class="offline-icon">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 1l22 22"/>
+                    <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>
+                    <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/>
+                    <path d="M10.71 5.05A16 16 0 0 1 22.58 9"/>
+                    <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/>
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                    <line x1="12" y1="20" x2="12.01" y2="20"/>
+                </svg>
+            </div>
+            <div class="offline-message" id="offline-message">您当前可能处于脱机状态，请检查互联网连接后重试</div>
+            <button id="offline-retry-btn" class="offline-retry-btn" title="重试" aria-label="重试">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                    <polyline points="21 3 21 9 15 9"/>
+                </svg>
+            </button>
+            <button id="basic-mode-btn" class="basic-mode-btn">基础模式进入网站</button>
+        </div>
+        <div class="offline-error-code">ERR_OFFLINE_001</div>
+    </div>
+
+    <div id="online-toast" class="online-toast" role="status" aria-live="polite">您已连接互联网</div>
+
     <script>
-        const supabaseClient = supabase.createClient(
-            'https://ryxsshfedinaopcysleb.supabase.co',
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ5eHNzaGZlZGluYW9wY3lzbGViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMzU1MzYsImV4cCI6MjExMjcxMTUzNn0.3OuJUPctptxWgM6Bxgi9TYBI1xAEe4Qxn53oXrO8d9c'
-        );
+        let supabaseClient = null;
+        if (typeof supabase !== 'undefined') {
+            supabaseClient = supabase.createClient(
+                'https://ryxsshfedinaopcysleb.supabase.co',
+                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ5eHNzaGZlZGluYW9wY3lzbGViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMzU1MzYsImV4cCI6MjExMjcxMTUzNn0.3OuJUPctptxWgM6Bxgi9TYBI1xAEe4Qxn53oXrO8d9c'
+            );
+        }
 
         document.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
         document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
 
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+
+        function resolveUrl(u) {
+            if (!u) return '';
+            const str = String(u).trim();
+            if (/^(https?:)?\/\//i.test(str) || str.startsWith('data:') || str.startsWith('blob:')) {
+                return str;
+            }
+            return str;
+        }
+
+        const offlineOverlay = document.getElementById('offline-overlay');
+        const offlineMessage = document.getElementById('offline-message');
+        const offlineRetryBtn = document.getElementById('offline-retry-btn');
+        const basicModeBtn = document.getElementById('basic-mode-btn');
+        const onlineToast = document.getElementById('online-toast');
+        const dbStatusEl = document.getElementById('db-status');
+        const dropdown = document.getElementById('dropdown-menu');
+        const drawer = document.getElementById('rules-drawer');
+        const overlay = document.getElementById('drawer-overlay');
+
+        const activityDrawer = document.getElementById('activity-drawer');
+        const activityOverlay = document.getElementById('activity-overlay');
+        const activityDetail = document.getElementById('activity-detail');
+        const activityDetailInner = document.getElementById('activity-detail-inner');
+        const activityDetailBarTitle = document.getElementById('activity-detail-bar-title');
+        const activityListEl = document.getElementById('activity-list');
+
+        let onlineToastTimer = null;
+        let basicModeActive = false;
+        let isFetching = false;
+        let hasCache = false;
+        let hasLoadedOnce = false;
+        let everFailed = false;
+
+        const CACHE_KEY = 'jun_games_cache_v1';
+        const FETCH_TIMEOUT = 10000;
+
+        const OFFLINE_RULES = [
+            '禁止发布任何色情/性/暴力/传教相关言论或暗示',
+            '禁止发布任何损害他人利益的相关言论及行为',
+            '禁止发布辱骂/嘲讽/贬低他人或损害他人身心的任何言论及行为',
+            '禁止交易作弊器或插件'
+        ].join('\n');
+
+        const DB_STATUS_TEXT = {
+            pending: '正在更新数据库…',
+            ok: '数据库连接正常，内容已是最新',
+            offline: '无法连接数据库'
+        };
+        function setDbStatus(state) {
+            if (!dbStatusEl) return;
+            dbStatusEl.dataset.state = state;
+            dbStatusEl.title = DB_STATUS_TEXT[state] || '';
+        }
+
+        function setOfflineMessage() {
+            if (offlineMessage) offlineMessage.innerText = '您当前可能处于脱机状态，请检查互联网连接后重试';
+        }
+        function showOffline() {
+            if (basicModeActive) return;
+            setOfflineMessage();
+            if (offlineOverlay) offlineOverlay.classList.remove('hide');
+        }
+        function hideOffline() {
+            if (offlineOverlay) offlineOverlay.classList.add('hide');
+        }
+        function showToast(text, type = 'ok') {
+            if (!onlineToast) return;
+            onlineToast.innerText = text;
+            onlineToast.classList.remove('error');
+            if (type === 'error') onlineToast.classList.add('error');
+            onlineToast.classList.add('show');
+            clearTimeout(onlineToastTimer);
+            onlineToastTimer = setTimeout(() => {
+                onlineToast.classList.remove('show');
+            }, 3600);
+        }
+
+        function enterBasicMode() {
+            basicModeActive = true;
+            document.body.classList.add('basic-mode');
+            hideOffline();
+            closeActivityDrawer();
+            closeActivityDetail();
+            document.getElementById('drawer-title').innerText = '规则';
+            document.getElementById('drawer-body').innerText = OFFLINE_RULES;
+            closeDrawer();
+        }
+        function exitBasicMode() {
+            basicModeActive = false;
+            document.body.classList.remove('basic-mode');
+        }
+        basicModeBtn.onclick = enterBasicMode;
+
+        function readCache() {
+            try {
+                const raw = localStorage.getItem(CACHE_KEY);
+                if (!raw) return null;
+                const obj = JSON.parse(raw);
+                if (!obj || typeof obj !== 'object' || !obj.ts) return null;
+                return obj;
+            } catch (e) {
+                return null;
+            }
+        }
+        function writeCache(data) {
+            try {
+                localStorage.setItem(CACHE_KEY, JSON.stringify({
+                    ts: Date.now(),
+                    settings: data.settings || [],
+                    games: data.games || [],
+                    admins: data.admins || [],
+                    links: data.links || [],
+                    milestones: data.milestones || [],
+                    activities: data.activities || []
+                }));
+            } catch (e) {}
+        }
+
+        function withTimeout(promise, ms) {
+            let timer;
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => {
+                    timer = setTimeout(() => reject(new Error('TIMEOUT')), ms);
+                })
+            ]).finally(() => clearTimeout(timer));
+        }
+
+        async function fetchData() {
+            const activitiesPromise = (async () => {
+                try {
+                    const res = await supabaseClient.from('activities').select('*')
+                        .order('sort_order', { ascending: true })
+                        .order('id', { ascending: true });
+                    if (res && !res.error) return res.data || [];
+                    return [];
+                } catch (e) {
+                    return [];
+                }
+            })();
+
+            const [settingsRes, gamesRes, adminsRes, linksRes, milestonesRes, activitiesData] = await Promise.all([
+                supabaseClient.from('site_settings').select('*'),
+                supabaseClient.from('games').select('*'),
+                supabaseClient.from('admins').select('*').order('sort_order', { ascending: true }),
+                supabaseClient.from('nav_links').select('*').order('sort_order', { ascending: true }),
+                supabaseClient.from('milestones').select('*')
+                    .order('sort_order', { ascending: true })
+                    .order('id', { ascending: true }),
+                activitiesPromise
+            ]);
+
+            const allResponses = [settingsRes, gamesRes, adminsRes, linksRes, milestonesRes];
+            const hasError = allResponses.some(r => r && r.error);
+            if (hasError) throw new Error('数据库请求出错');
+
+            return {
+                settings: settingsRes.data || [],
+                games: gamesRes.data || [],
+                admins: adminsRes.data || [],
+                links: linksRes.data || [],
+                milestones: milestonesRes.data || [],
+                activities: activitiesData || []
+            };
+        }
+
+        let allGamesData = [];
+
+        function sortGames(list) {
+            return (list || []).slice().sort((a, b) => {
+                if (window.pinyinPro) {
+                    const pyA = window.pinyinPro.pinyin(a.title, { pattern: 'first', toneType: 'none' }).toLowerCase();
+                    const pyB = window.pinyinPro.pinyin(b.title, { pattern: 'first', toneType: 'none' }).toLowerCase();
+                    return pyA.localeCompare(pyB);
+                }
+                return String(a.title || '').localeCompare(String(b.title || ''));
+            });
+        }
+
+        function renderGames() {
+            const header = document.getElementById('games-header');
+            const grid = document.getElementById('games-container');
+            if (!grid) return;
+
+            if (!allGamesData.length) {
+                if (header) header.style.display = 'none';
+                grid.style.display = 'none';
+                grid.innerHTML = '';
+                return;
+            }
+
+            if (header) header.style.display = '';
+            grid.style.display = '';
+            grid.innerHTML = '';
+
+            allGamesData.forEach(i => {
+                const div = document.createElement('div');
+                div.className = 'game-card';
+                div.innerHTML = `<img src="${esc(resolveUrl(i.image_url))}" loading="eager"><div class="game-title">${esc(i.title)}</div>`;
+                grid.appendChild(div);
+            });
+
+            const computedStyle = window.getComputedStyle(grid);
+            const cols = computedStyle.getPropertyValue('grid-template-columns').trim().split(' ').length;
+            const colsCount = cols > 0 ? cols : 1;
+            const remainder = allGamesData.length % colsCount;
+            const placeholdersNeeded = remainder === 0 ? colsCount : colsCount - remainder;
+
+            for (let idx = 0; idx < placeholdersNeeded; idx++) {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'game-card game-placeholder';
+                placeholder.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>';
+                grid.appendChild(placeholder);
+            }
+        }
+
+        function renderAdmins(list) {
+            const header = document.getElementById('admins-header');
+            const grid = document.getElementById('admins-container');
+            if (!grid) return;
+
+            if (!list || !list.length) {
+                if (header) header.style.display = 'none';
+                grid.style.display = 'none';
+                grid.innerHTML = '';
+                return;
+            }
+
+            if (header) header.style.display = '';
+            grid.style.display = '';
+            grid.innerHTML = '';
+
+            list.forEach(i => {
+                const div = document.createElement('div');
+                div.className = 'admin-card';
+                const bg = esc(resolveUrl(i.bg_url).replace(/'/g, '%27'));
+                const avatar = esc(resolveUrl(i.avatar_url).replace(/'/g, '%27'));
+                div.innerHTML = `
+                    <div class="admin-bg" style="background-image: url('${bg}')"></div>
+                    <div class="admin-content">
+                        <div class="admin-avatar" style="background-image: url('${avatar}')"></div>
+                        <div class="admin-info">
+                            <div class="admin-name">${esc(i.name)}</div>
+                            <div class="admin-details">
+                                <span>QQ: ${esc(i.qq_number || '暂无')}</span>
+                                <span>KOOK: ${esc(i.kook_nickname || '暂无')}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        function renderMilestones(list) {
+            const container = document.getElementById('timeline-container');
+            const header = document.getElementById('milestones-header');
+            if (!container) return;
+
+            if (!list || list.length === 0) {
+                container.style.display = 'none';
+                if (header) header.style.display = 'none';
+                container.querySelectorAll('.tl-item').forEach(el => el.remove());
+                return;
+            }
+
+            container.style.display = '';
+            if (header) header.style.display = '';
+            container.querySelectorAll('.tl-item').forEach(el => el.remove());
+
+            list.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'tl-item';
+                const headParts = [];
+                if (item.event_date) headParts.push(`<span class="tl-date">${esc(item.event_date)}</span>`);
+                if (item.tag) headParts.push(`<span class="tl-tag">${esc(item.tag)}</span>`);
+
+                el.innerHTML = `
+                    <div class="tl-card">
+                        <div class="tl-head">${headParts.join('')}</div>
+                        <div class="tl-divider"></div>
+                        <div class="tl-body">
+                            <div class="tl-title">${esc(item.title)}</div>
+                            ${item.description ? `<div class="tl-desc">${esc(item.description)}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        /* ========== 活动中心逻辑 ========== */
+        let allActivitiesData = [];
+
+        function getActivityUnlockText(a) {
+            if (a.unlock_text && String(a.unlock_text).trim()) return a.unlock_text;
+            if (a.type === 'milestone' && Number(a.target) > 0) return `QQ群人数突破 ${a.target} 人即解锁`;
+            return '';
+        }
+        function getActivityLockedTip(a) {
+            return (a.locked_tip && String(a.locked_tip).trim())
+                ? a.locked_tip
+                : '活动尚未解锁，达到人数后自动显示活动内容。';
+        }
+        function isActivityUnlocked(a) {
+            return a.type === 'milestone' && Number(a.target) > 0 && Number(a.current) >= Number(a.target);
+        }
+        function getActivityProgress(a) {
+            if (a.type !== 'milestone' || !Number(a.target)) return 0;
+            return Math.min(100, Math.round((Number(a.current) / Number(a.target)) * 100));
+        }
+
+        function renderActivityList() {
+            if (!activityListEl) return;
+            const list = allActivitiesData || [];
+            if (!list.length) {
+                activityListEl.innerHTML = '<div class="activity-empty">暂无可参与的活动，敬请期待。</div>';
+                return;
+            }
+            activityListEl.innerHTML = '';
+
+            const sorted = list.slice().sort((x, y) => {
+                const diff = (Number(x.sort_order) || 0) - (Number(y.sort_order) || 0);
+                if (diff !== 0) return diff;
+                return String(x.id || '').localeCompare(String(y.id || ''));
+            });
+
+            sorted.forEach(a => {
+                const isExternal = a.type === 'external';
+                const unlocked = isActivityUnlocked(a);
+                const progress = getActivityProgress(a);
+
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+
+                const badgeHtml = isExternal
+                    ? `<div class="activity-item-badge unlocked">进行中</div>`
+                    : `<div class="activity-item-badge ${unlocked ? 'unlocked' : ''}">${unlocked ? '已解锁' : '未解锁'}</div>`;
+
+                const typeTagHtml = isExternal
+                    ? `<span class="activity-item-type">网页活动</span>`
+                    : `<span class="activity-item-type milestone">人数里程碑</span>`;
+
+                const unlockText = getActivityUnlockText(a);
+                const descHtml = unlockText ? `<div class="activity-item-desc">${esc(unlockText)}</div>` : '';
+
+                const progressHtml = isExternal ? '' : `
+                    <div class="activity-item-progress">
+                        <div class="activity-item-progress-fill ${unlocked ? 'unlocked' : ''}" style="width:${progress}%">
+                            <div class="activity-item-progress-shine"></div>
+                        </div>
+                    </div>
+                `;
+
+                const metaHtml = isExternal
+                    ? `<div class="activity-item-meta">外部链接</div>`
+                    : `<div class="activity-item-meta">当前 ${esc(a.current)} / ${esc(a.target)} 人</div>`;
+
+                const btnText = isExternal ? '前往网页' : '进入活动';
+
+                item.innerHTML = `
+                    <div class="activity-item-head">
+                        <div class="activity-item-title">${esc(a.title)}</div>
+                        ${badgeHtml}
+                    </div>
+                    <div class="activity-item-tags">${typeTagHtml}</div>
+                    ${descHtml}
+                    ${progressHtml}
+                    <div class="activity-item-foot">
+                        ${metaHtml}
+                        <button class="activity-item-btn">${btnText}</button>
+                    </div>
+                `;
+
+                const btn = item.querySelector('.activity-item-btn');
+                btn.onclick = (e) => { e.stopPropagation(); openActivity(a); };
+                item.onclick = () => openActivity(a);
+
+                activityListEl.appendChild(item);
+            });
+        }
+
+        function openActivity(a) {
+            if (a.type === 'external') {
+                if (a.external_url && /^(https?:)?\/\//i.test(a.external_url)) {
+                    window.open(a.external_url, '_blank', 'noopener');
+                }
+                closeActivityDrawer();
+                return;
+            }
+            closeActivityDrawer();
+            location.hash = '#/activity/' + encodeURIComponent(String(a.id));
+        }
+
+        function renderActivityDetail(a) {
+            const unlocked = isActivityUnlocked(a);
+            const progress = getActivityProgress(a);
+            if (activityDetailBarTitle) activityDetailBarTitle.textContent = a.title || '活动详情';
+
+            const remarkText = (a.remark && String(a.remark).trim())
+                ? String(a.remark).trim()
+                : '活动详情';
+
+            activityDetailInner.innerHTML = `
+                <div class="activity-detail-head">
+                    <div class="activity-detail-name">${esc(a.title)}</div>
+                    <div class="activity-detail-badge ${unlocked ? 'unlocked' : ''}">${unlocked ? '已解锁' : '未解锁'}</div>
+                </div>
+                <div class="activity-detail-tag">人数里程碑</div>
+                <div class="activity-detail-sub">${esc(remarkText)}</div>
+
+                <div class="activity-detail-unlock">
+                    <div class="activity-detail-unlock-text">${esc(getActivityUnlockText(a))}</div>
+                    <div class="activity-detail-progress">
+                        <div class="activity-detail-progress-fill ${unlocked ? 'unlocked' : ''}" style="width:${progress}%">
+                            <div class="activity-detail-progress-shine"></div>
+                        </div>
+                    </div>
+                    <div class="activity-detail-progress-text">当前 ${esc(a.current)} / ${esc(a.target)} 人</div>
+                </div>
+
+                <div class="activity-detail-section-title">活动规则</div>
+                <div class="activity-detail-rules">${esc(a.rules || '')}</div>
+
+                ${unlocked
+                    ? `<div class="activity-detail-section-title">活动内容</div>
+                       <div class="activity-detail-content">${esc(a.content || '')}</div>`
+                    : `<div class="activity-detail-locked-tip">${esc(getActivityLockedTip(a))}</div>`
+                }
+            `;
+        }
+
+        function openActivityDrawer() {
+            closeDrawer();
+            if (activityDrawer) activityDrawer.classList.add('active');
+            if (activityOverlay) activityOverlay.classList.add('active');
+            document.body.classList.add('no-scroll');
+        }
+        function closeActivityDrawer() {
+            if (activityDrawer) activityDrawer.classList.remove('active');
+            if (activityOverlay) activityOverlay.classList.remove('active');
+            if (!activityDetail.classList.contains('active') && !drawer.classList.contains('active')) {
+                document.body.classList.remove('no-scroll');
+            }
+        }
+        function closeActivityDetail() {
+            if (location.hash.startsWith('#/activity/')) {
+                history.replaceState(null, '', location.pathname + location.search);
+            }
+            if (activityDetail) activityDetail.classList.remove('active');
+            if (!activityDrawer.classList.contains('active') && !drawer.classList.contains('active')) {
+                document.body.classList.remove('no-scroll');
+            }
+        }
+
+        function activityRoute() {
+            const hash = location.hash;
+            if (hash.startsWith('#/activity/')) {
+                const id = decodeURIComponent(hash.slice('#/activity/'.length));
+                const a = (allActivitiesData || []).find(x => String(x.id) === id);
+                if (a) {
+                    if (a.type === 'external') {
+                        if (a.external_url && /^(https?:)?\/\//i.test(a.external_url)) {
+                            window.open(a.external_url, '_blank', 'noopener');
+                        }
+                        history.replaceState(null, '', location.pathname + location.search);
+                        return;
+                    }
+                    renderActivityDetail(a);
+                    if (activityDetail) activityDetail.classList.add('active');
+                    document.body.classList.add('no-scroll');
+                    return;
+                }
+            }
+            if (activityDetail) activityDetail.classList.remove('active');
+            if (!activityDrawer.classList.contains('active') && !drawer.classList.contains('active')) {
+                document.body.classList.remove('no-scroll');
+            }
+        }
+
+        function applyData(data) {
+            const dt = document.getElementById('drawer-title');
+            const db = document.getElementById('drawer-body');
+
+            const config = {};
+            (data.settings || []).forEach(i => { config[i.key] = i.value; });
+
+            const navLogo = document.getElementById('nav-logo');
+            if (config['logo_image_url']) {
+                navLogo.src = resolveUrl(config['logo_image_url']);
+                navLogo.style.display = 'block';
+                navLogo.onerror = () => { navLogo.style.display = 'none'; };
+            } else {
+                navLogo.style.display = 'none';
+            }
+
+            const p = document.getElementById('poster-img');
+            if (config['poster_image_url']) {
+                p.src = resolveUrl(config['poster_image_url']);
+                p.style.display = 'block';
+                p.onerror = () => { p.style.display = 'none'; };
+            } else {
+                p.style.display = 'none';
+            }
+
+            if (config['kook_link']) document.getElementById('btn-kook').href = config['kook_link'];
+            if (config['qq_link']) document.getElementById('btn-qq').href = config['qq_link'];
+
+            if (config['rules_title']) dt.innerText = config['rules_title'];
+            if (config['rules_content']) db.innerText = config['rules_content'];
+
+            const hTitle = document.getElementById('hero-title');
+            if (config['hero_title'] === undefined) {
+                hTitle.style.display = 'none';
+            } else {
+                const text = String(config['hero_title'] || '');
+                if (!text.trim()) hTitle.style.display = 'none';
+                else { hTitle.style.display = ''; hTitle.innerText = text; }
+            }
+
+            const hSub = document.getElementById('hero-subtitle');
+            if (config['hero_subtitle'] === undefined) {
+                hSub.style.display = 'none';
+            } else {
+                const text = String(config['hero_subtitle'] || '');
+                if (!text.trim()) hSub.style.display = 'none';
+                else { hSub.style.display = ''; hSub.innerText = text; }
+            }
+
+            dropdown.innerHTML = '';
+            (data.links || []).forEach(i => {
+                const a = document.createElement('a');
+                a.innerText = i.title;
+                if (i.url === '#rules') {
+                    a.href = 'javascript:void(0)';
+                    a.onclick = e => { e.preventDefault(); openDrawer(); };
+                } else if (i.url.startsWith('#')) {
+                    a.href = i.url;
+                    a.onclick = () => dropdown.classList.remove('active');
+                } else if (/^(http|https):\/\//i.test(i.url)) {
+                    a.href = i.url; a.target = '_blank';
+                } else {
+                    a.href = 'javascript:void(0)';
+                    a.onclick = e => {
+                        e.preventDefault();
+                        dt.innerText = i.title;
+                        db.innerText = i.url;
+                        openDrawer();
+                    };
+                }
+                dropdown.appendChild(a);
+            });
+
+            allGamesData = sortGames(data.games || []);
+            renderGames();
+            renderAdmins(data.admins || []);
+            renderMilestones(data.milestones || []);
+
+            allActivitiesData = data.activities || [];
+            renderActivityList();
+            activityRoute();
+        }
+
+        function handleOffline() {
+            if (basicModeActive) return;
+            if (hasCache) {
+                showToast('无法连接数据库，当前显示的是缓存内容', 'error');
+            } else {
+                showOffline();
+            }
+        }
+
+        async function refreshFromDB() {
+            if (isFetching) return false;
+
+            if (!navigator.onLine || typeof supabase === 'undefined' || !supabaseClient) {
+                everFailed = true;
+                setDbStatus('offline');
+                handleOffline();
+                return false;
+            }
+
+            isFetching = true;
+            setDbStatus('pending');
+
+            try {
+                const data = await withTimeout(fetchData(), FETCH_TIMEOUT);
+
+                writeCache(data);
+                hasCache = true;
+
+                exitBasicMode();
+                applyData(data);
+                hideOffline();
+                setDbStatus('ok');
+
+                if (everFailed || hasLoadedOnce) {
+                    showToast(everFailed ? '已重新连接数据库，内容已更新' : '内容已更新', 'ok');
+                }
+                hasLoadedOnce = true;
+                everFailed = false;
+                return true;
+            } catch (err) {
+                console.error('数据库连接失败:', err);
+                everFailed = true;
+                setDbStatus('offline');
+                handleOffline();
+                return false;
+            } finally {
+                isFetching = false;
+            }
+        }
+
+        function boot() {
+            const cached = readCache();
+            if (cached) {
+                hasCache = true;
+                try {
+                    applyData(cached);
+                } catch (e) {
+                    console.error('缓存渲染失败:', e);
+                }
+                hideOffline();
+                setDbStatus('pending');
+            } else {
+                hideOffline();
+                setDbStatus(navigator.onLine ? 'pending' : 'offline');
+            }
+            refreshFromDB();
+        }
+
+        offlineRetryBtn.onclick = async () => {
+            if (offlineRetryBtn.classList.contains('spinning')) return;
+            offlineRetryBtn.classList.add('spinning');
+            try {
+                await refreshFromDB();
+            } finally {
+                setTimeout(() => offlineRetryBtn.classList.remove('spinning'), 500);
+            }
+        };
+
+        window.addEventListener('offline', () => {
+            setDbStatus('offline');
+            handleOffline();
+        });
+        window.addEventListener('online', () => {
+            refreshFromDB();
+        });
+
         function getSpringFestival(year) {
             const springFestivals = { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03' };
-            return springFestivals[year] ? new Date(`${year}-${springFestivals[year]}T00:00:00`) : new Date(year, 1, 1); 
+            return springFestivals[year] ? new Date(`${year}-${springFestivals[year]}T00:00:00`) : new Date(year, 1, 1);
         }
 
         function updateCountdown() {
@@ -264,7 +1243,7 @@
             const month = now.getMonth();
             const date = now.getDate();
             const wrapper = document.getElementById('countdown-wrapper');
-            
+
             let targetDate;
             let title;
             const springFestival = getSpringFestival(year);
@@ -289,21 +1268,20 @@
                 targetDate = new Date(year + 1, 0, 1);
                 title = "距离元旦还有";
             }
-            
+
             wrapper.style.display = 'flex';
             document.getElementById('cd-title').innerText = title;
             document.getElementById('cd-title').style.fontSize = '';
             document.getElementById('cd-title').style.color = '';
             document.getElementById('cd-title').style.fontWeight = '';
             document.getElementById('cd-timer').style.display = 'inline-flex';
-            
+
             const diff = targetDate - now;
-            
             const days = Math.floor(diff / (1000 * 60 * 60 * 24));
             const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
             const mins = Math.floor((diff / 1000 / 60) % 60);
             const secs = Math.floor((diff / 1000) % 60);
-            
+
             document.getElementById('cd-days').innerText = days.toString().padStart(2, '0');
             document.getElementById('cd-hours').innerText = hours.toString().padStart(2, '0');
             document.getElementById('cd-mins').innerText = mins.toString().padStart(2, '0');
@@ -314,56 +1292,38 @@
         updateCountdown();
 
         const menuBtn = document.getElementById('menu-toggle');
-        const dropdown = document.getElementById('dropdown-menu');
-        const drawer = document.getElementById('rules-drawer');
-        const overlay = document.getElementById('drawer-overlay');
 
         menuBtn.onclick = e => { e.stopPropagation(); dropdown.classList.toggle('active'); };
         document.onclick = () => dropdown.classList.remove('active');
 
-        function openDrawer() { 
-            dropdown.classList.remove('active'); 
-            drawer.classList.add('active'); 
-            overlay.classList.add('active'); 
-            document.body.classList.add('no-scroll'); 
+        function openDrawer() {
+            closeActivityDrawer();
+            dropdown.classList.remove('active');
+            drawer.classList.add('active');
+            overlay.classList.add('active');
+            document.body.classList.add('no-scroll');
         }
-        function closeDrawer() { 
-            drawer.classList.remove('active'); 
-            overlay.classList.remove('active'); 
-            document.body.classList.remove('no-scroll'); 
+        function closeDrawer() {
+            drawer.classList.remove('active');
+            overlay.classList.remove('active');
+            if (!activityDetail.classList.contains('active') && !activityDrawer.classList.contains('active')) {
+                document.body.classList.remove('no-scroll');
+            }
         }
         document.getElementById('btn-rules').onclick = openDrawer;
+        document.getElementById('btn-rules-basic').onclick = openDrawer;
         document.getElementById('drawer-close').onclick = closeDrawer;
         overlay.onclick = closeDrawer;
 
-        let allGamesData = [];
+        document.getElementById('btn-activity').onclick = openActivityDrawer;
+        document.getElementById('activity-close').onclick = closeActivityDrawer;
+        activityOverlay.onclick = closeActivityDrawer;
+        document.getElementById('activity-detail-back').onclick = () => {
+            closeActivityDetail();
+            openActivityDrawer();
+        };
 
-        function renderGames() {
-            const grid = document.getElementById('games-container');
-            if (!grid) return;
-            grid.innerHTML = '';
-            
-            allGamesData.forEach(i => {
-                const div = document.createElement('div');
-                div.className = 'game-card';
-                div.innerHTML = `<img src="${i.image_url}" loading="lazy"><div class="game-title">${i.title}</div>`;
-                grid.appendChild(div);
-            });
-
-            const computedStyle = window.getComputedStyle(grid);
-            const cols = computedStyle.getPropertyValue('grid-template-columns').trim().split(' ').length;
-            const colsCount = cols > 0 ? cols : 1;
-
-            const remainder = allGamesData.length % colsCount;
-            const placeholdersNeeded = remainder === 0 ? colsCount : colsCount - remainder;
-
-            for (let idx = 0; idx < placeholdersNeeded; idx++) {
-                const placeholder = document.createElement('div');
-                placeholder.className = 'game-card game-placeholder';
-                placeholder.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>';
-                grid.appendChild(placeholder);
-            }
-        }
+        window.addEventListener('hashchange', activityRoute);
 
         let resizeTimer;
         window.addEventListener('resize', () => {
@@ -373,109 +1333,7 @@
             }, 200);
         });
 
-        async function init() {
-            const [settingsRes, gamesRes, adminsRes, linksRes] = await Promise.all([
-                supabaseClient.from('site_settings').select('*'),
-                supabaseClient.from('games').select('*'),
-                supabaseClient.from('admins').select('*').order('sort_order', { ascending: true }),
-                supabaseClient.from('nav_links').select('*').order('sort_order', { ascending: true })
-            ]);
-
-            if (settingsRes.data) {
-                const config = {};
-                settingsRes.data.forEach(i => config[i.key] = i.value);
-                
-                if (config['logo_image_url']) {
-                    document.getElementById('nav-logo').src = config['logo_image_url'];
-                    document.getElementById('nav-logo').style.display = 'block';
-                    document.getElementById('nav-logo-text').style.display = 'none';
-                }
-                if (config['poster_image_url']) {
-                    const p = document.getElementById('poster-img');
-                    p.src = config['poster_image_url'];
-                    p.style.display = 'block';
-                }
-                if (config['kook_link']) document.getElementById('btn-kook').href = config['kook_link'];
-                if (config['qq_link']) document.getElementById('btn-qq').href = config['qq_link'];
-                
-                const dt = document.getElementById('drawer-title');
-                const db = document.getElementById('drawer-body');
-                if (config['rules_title']) dt.innerText = config['rules_title'];
-                if (config['rules_content']) db.innerText = config['rules_content'];
-
-                const hTitle = document.getElementById('hero-title');
-                if (config['hero_title'] !== undefined) {
-                    if (!config['hero_title'].trim()) hTitle.style.display = 'none';
-                    else hTitle.innerText = config['hero_title'];
-                }
-
-                const hSub = document.getElementById('hero-subtitle');
-                if (config['hero_subtitle'] !== undefined) {
-                    if (!config['hero_subtitle'].trim()) hSub.style.display = 'none';
-                    else hSub.innerText = config['hero_subtitle'];
-                }
-            }
-
-            if (linksRes.data) {
-                dropdown.innerHTML = '';
-                linksRes.data.forEach(i => {
-                    const a = document.createElement('a');
-                    a.innerText = i.title;
-                    if (i.url === '#rules') {
-                        a.href = 'javascript:void(0)';
-                        a.onclick = e => { e.preventDefault(); openDrawer(); };
-                    } else if (i.url.startsWith('#')) {
-                        a.href = i.url;
-                        a.onclick = () => dropdown.classList.remove('active');
-                    } else if (/^(http|https):\/\//i.test(i.url)) {
-                        a.href = i.url; a.target = '_blank';
-                    } else {
-                        a.href = 'javascript:void(0)';
-                        a.onclick = e => {
-                            e.preventDefault();
-                            dt.innerText = i.title;
-                            db.innerText = i.url;
-                            openDrawer();
-                        };
-                    }
-                    dropdown.appendChild(a);
-                });
-            }
-
-            if (gamesRes.data) {
-                allGamesData = gamesRes.data.sort((a, b) => {
-                    const pyA = window.pinyinPro.pinyin(a.title, { pattern: 'first', toneType: 'none' }).toLowerCase();
-                    const pyB = window.pinyinPro.pinyin(b.title, { pattern: 'first', toneType: 'none' }).toLowerCase();
-                    return pyA.localeCompare(pyB);
-                });
-                renderGames();
-            }
-
-            if (adminsRes.data) {
-                const grid = document.getElementById('admins-container');
-                grid.innerHTML = '';
-                adminsRes.data.forEach(i => {
-                    const div = document.createElement('div');
-                    div.className = 'admin-card';
-                    div.innerHTML = `
-                        <div class="admin-bg" style="background-image: url('${i.bg_url}')"></div>
-                        <div class="admin-content">
-                            <div class="admin-avatar" style="background-image: url('${i.avatar_url}')"></div>
-                            <div class="admin-info">
-                                <div class="admin-name">${i.name}</div>
-                                <div class="admin-details">
-                                    <span>QQ: ${i.qq_number || '暂无'}</span>
-                                    <span>KOOK: ${i.kook_nickname || '暂无'}</span>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    grid.appendChild(div);
-                });
-            }
-        }
-
-        init();
+        boot();
     </script>
 </body>
 </html>
