@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Jun.Games | 独立游戏世界</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.18.2/dist/index.js"></script>
@@ -92,7 +92,6 @@
         .hero h1 { font-size: 4rem; color: #fff; text-shadow: 0 0 20px var(--primary-red), 0 0 40px var(--primary-red); margin-bottom: 10px; letter-spacing: 5px; }
         .hero p { font-size: 1.3rem; color: #ccc; margin-bottom: 40px; letter-spacing: 2px; }
 
-        /* 电脑端：四个按钮一排两个 */
         .btn-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 210px));
@@ -112,7 +111,6 @@
         .btn-activity { border-color: #ffb347; color: #ffb347; background: #000000; }
         .btn-activity:hover { background: #ffb347; color: #000; box-shadow: 0 0 20px rgba(255, 179, 71, 0.6); transform: translateY(-2px); }
 
-        /* 活动中心按钮下方支持文字 */
         .btn-support {
             grid-column: 1 / -1;
             width: 100%;
@@ -139,7 +137,6 @@
         .dots span:nth-child(3) { animation-delay: 1s; }
         @keyframes dot-blink { 0%, 30% { opacity: 1; box-shadow: 0 0 10px var(--primary-red); } 40%, 100% { opacity: 0.2; box-shadow: none; } }
 
-        /* 管理人员：宽卡片 */
         .admins-grid { width: 100%; max-width: 800px; margin: 0 auto 80px; padding: 0 20px; display: flex; flex-direction: column; align-items: stretch; gap: 15px; box-sizing: border-box; }
         .admin-card { width: 100%; position: relative; height: 80px; border-radius: 8px; border: 2px solid #333; overflow: hidden; display: flex; align-items: center; padding: 0 20px; box-sizing: border-box; }
         .admin-card:hover { border-color: #333; box-shadow: none; }
@@ -151,7 +148,6 @@
         .admin-details { display: flex; gap: 10px; font-size: 0.9rem; color: #ccc; }
         .admin-details span { background: rgba(0, 0, 0, 0.6); padding: 5px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); }
 
-        /* 成长历程 */
         .timeline { position: relative; width: 100%; max-width: 1080px; margin: 0 auto 90px; padding: 10px 20px 0; --tl-axis: 50%; box-sizing: border-box; }
         .timeline::before { content: ''; position: absolute; top: 0; bottom: 28px; left: var(--tl-axis); width: 2px; transform: translateX(-50%); background: linear-gradient(to bottom, rgba(255, 42, 42, 0) 0%, rgba(255, 42, 42, 0.45) 10%, rgba(255, 42, 42, 0.9) 55%, var(--primary-red) 100%); border-radius: 2px; }
         .timeline::after { content: ''; position: absolute; bottom: 12px; left: var(--tl-axis); width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 16px solid var(--primary-red); transform: translateX(-50%); filter: drop-shadow(0 0 8px rgba(255, 42, 42, 0.85)); z-index: 3; }
@@ -172,7 +168,6 @@
         .tl-title { font-size: 1.02rem; font-weight: 700; color: #fff; letter-spacing: 0.4px; margin-bottom: 6px; }
         .tl-desc { font-size: 0.9rem; color: #a0a0ae; line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
 
-        /* 脱机遮罩 */
         .offline-overlay { position: fixed; inset: 0; background: rgba(8, 8, 10, 0.94); backdrop-filter: blur(8px); z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; opacity: 1; visibility: visible; transition: opacity 0.55s ease, visibility 0.55s ease, backdrop-filter 0.55s ease; }
         .offline-overlay.hide { opacity: 0; visibility: hidden; pointer-events: none; backdrop-filter: blur(0px); }
         .offline-card { max-width: 430px; width: 100%; background: linear-gradient(145deg, #16161c, #0f0f13); border: 1px solid rgba(255, 42, 42, 0.35); border-radius: 12px; padding: 36px 28px 30px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 42, 42, 0.08); transform: translateY(0) scale(1); opacity: 1; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease; }
@@ -213,7 +208,6 @@
         .online-toast.error { border-color: rgba(255, 42, 42, 0.45); }
         .online-toast.error::before { background: var(--primary-red); box-shadow: 0 0 10px var(--primary-red); }
 
-        /* 页脚：中文一句紧跟英文一句 */
         footer { width: 100%; margin-top: auto; text-align: center; padding: 25px 15px; background: var(--darker-bg); border-top: 1px solid #333; color: #888; line-height: 1.6; box-sizing: border-box; }
         footer .footer-pair { margin-bottom: 10px; }
         footer .footer-pair:last-of-type { margin-bottom: 14px; }
@@ -232,7 +226,6 @@
         .drawer-close:hover { color: var(--primary-red); }
         .drawer-body { padding: 25px; color: #ccc; line-height: 1.8; font-size: 1rem; overflow-y: auto; flex: 1; white-space: pre-wrap; }
 
-        /* ================= 活动中心 ================= */
         #activity-drawer .drawer-body { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; white-space: normal; }
         .activity-list { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 12px; width: 100%; margin: 0; padding: 0; white-space: normal; }
         .activity-empty { padding: 30px 10px; text-align: center; color: #777; font-size: 0.9rem; letter-spacing: 0.5px; }
@@ -255,7 +248,6 @@
         .activity-item-btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 14px; background: #000; border: 1px solid rgba(255,179,71,0.5); color: #ffb347; border-radius: 6px; cursor: pointer; font-size: 0.82rem; letter-spacing: 0.5px; transition: all 0.2s ease; white-space: nowrap; text-decoration: none; -webkit-appearance: none; appearance: none; }
         .activity-item-btn:hover { background: rgba(255,179,71,0.12); box-shadow: 0 0 12px rgba(255,179,71,0.25); }
 
-        /* 活动详情 */
         .activity-detail { position: fixed; inset: 0; z-index: 1200; background: var(--dark-bg); background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); background-size: 40px 40px; display: flex; flex-direction: column; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.35s ease, visibility 0.35s ease; }
         .activity-detail.active { opacity: 1; visibility: visible; pointer-events: auto; }
         .activity-detail-bar { flex: 0 0 auto; width: 100%; height: var(--nav-height); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; background: rgba(8, 8, 10, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 179, 71, 0.3); box-sizing: border-box; }
@@ -286,6 +278,69 @@
         .activity-detail-locked-tip { margin-top: 20px; padding: 14px 16px; border: 1px dashed rgba(255,179,71,0.35); color: #ffb347; font-size: 0.88rem; border-radius: 10px; background: rgba(255,179,71,0.05); line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
         .activity-detail-content { margin-top: 20px; padding: 18px; border-radius: 10px; border: 1px solid rgba(0,255,136,0.25); background: rgba(0,255,136,0.04); font-size: 0.95rem; color: #e0e0e0; line-height: 1.9; white-space: pre-wrap; word-break: break-word; }
 
+        /* ======================================================
+           新年背景层 · 组合模式
+           ====================================================== */
+        .fx-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #fx-glow {
+            z-index: -4;
+            background:
+                radial-gradient(ellipse 70% 45% at 50% 108%, rgba(255, 42, 42, .22), transparent 70%),
+                radial-gradient(ellipse 40% 30% at 12% 0%, rgba(255, 179, 71, .10), transparent 70%),
+                radial-gradient(ellipse 40% 30% at 88% 0%, rgba(255, 105, 180, .10), transparent 70%);
+            animation: fx-glow-breathe 7s ease-in-out infinite alternate;
+        }
+        @keyframes fx-glow-breathe {
+            from { opacity: .6; }
+            to   { opacity: 1; }
+        }
+
+        #fx-dust {
+            z-index: -3;
+            background-image:
+                radial-gradient(circle, rgba(255, 214, 150, .9) 1.5px, transparent 2px),
+                radial-gradient(circle, rgba(255, 255, 255, .75) 1px, transparent 1.4px),
+                radial-gradient(circle, rgba(255, 120, 120, .7) 1.2px, transparent 1.7px);
+            background-size: 220px 220px, 160px 160px, 130px 130px;
+            background-position: 0 0, 40px 60px, 80px 20px;
+            animation: fx-dust-fall 20s linear infinite;
+            opacity: .8;
+        }
+        @keyframes fx-dust-fall {
+            from { background-position: 0 0, 40px 60px, 80px 20px; }
+            to   { background-position: 0 220px, 40px 220px, 80px 150px; }
+        }
+
+        #fx-fireworks {
+            z-index: -2;
+            display: block;
+        }
+
+        #fx-confetti {
+            z-index: -1;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            #fx-dust { opacity: .55; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #fx-glow, #fx-dust { animation: none; }
+            #fx-dust, #fx-fireworks, #fx-confetti { display: none; }
+        }
+
         @media (max-width: 1024px) {
             .games-grid { grid-template-columns: repeat(3, 1fr); padding: 0 20px 50px; }
         }
@@ -305,7 +360,6 @@
             .hero { padding: 16px 15px 32px; }
             .hero h1 { font-size: 2.5rem; }
 
-            /* 手机端恢复单列，不再一排两个 */
             .btn-grid {
                 display: flex;
                 flex-direction: column;
@@ -375,7 +429,6 @@
             .activity-item-foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
             .activity-item-btn { width: auto; padding: 6px 12px; font-size: 0.78rem; }
 
-            /* 手机端页脚：缩小字号、中英紧贴 */
             footer { padding: 18px 12px; line-height: 1.45; }
             footer .footer-pair { margin-bottom: 7px; }
             footer .footer-pair:last-of-type { margin-bottom: 10px; }
@@ -387,6 +440,12 @@
     </style>
 </head>
 <body>
+
+    <!-- ===== 新年背景层：放在 body 最前面，负 z-index，不挡任何内容 ===== -->
+    <div id="fx-glow" class="fx-layer" aria-hidden="true"></div>
+    <div id="fx-dust" class="fx-layer" aria-hidden="true"></div>
+    <canvas id="fx-fireworks" class="fx-layer" aria-hidden="true"></canvas>
+    <canvas id="fx-confetti" class="fx-layer" aria-hidden="true"></canvas>
 
     <nav class="navbar">
         <div class="nav-left">
@@ -896,7 +955,6 @@
             });
         }
 
-        /* ========== 活动中心 ========== */
         let allActivitiesData = [];
 
         function getActivityExternalUrl(a) {
@@ -1281,22 +1339,18 @@
             return springFestivals[year] ? new Date(`${year}-${springFestivals[year]}T00:00:00`) : new Date(year, 1, 1);
         }
 
+        /* ============================================================
+           倒计时（已修复：元旦后到春节前跨月显示错误）
+           ============================================================ */
         function updateCountdown() {
             const now = new Date();
             const year = now.getFullYear();
             const month = now.getMonth();
             const date = now.getDate();
             const wrapper = document.getElementById('countdown-wrapper');
-
-            let targetDate;
-            let title;
             const springFestival = getSpringFestival(year);
 
-            if (now >= springFestival && month !== 11) {
-                wrapper.style.display = 'none';
-                return;
-            }
-
+            // 1) 元旦当天：特殊显示
             if (month === 0 && date === 1) {
                 wrapper.style.display = 'flex';
                 document.getElementById('cd-title').innerText = "元旦就是今天";
@@ -1305,12 +1359,25 @@
                 document.getElementById('cd-title').style.fontWeight = 'bold';
                 document.getElementById('cd-timer').style.display = 'none';
                 return;
-            } else if (month === 0 && date > 1) {
+            }
+
+            let targetDate;
+            let title;
+
+            // 2) 元旦后、春节前 → 春节倒计时（跨 1 月、2 月均正确）
+            if (now < springFestival) {
                 targetDate = springFestival;
                 title = "距离春节还有";
-            } else {
+            }
+            // 3) 12 月 → 下一个元旦
+            else if (month === 11) {
                 targetDate = new Date(year + 1, 0, 1);
                 title = "距离元旦还有";
+            }
+            // 4) 春节后到 11 月 → 隐藏
+            else {
+                wrapper.style.display = 'none';
+                return;
             }
 
             wrapper.style.display = 'flex';
@@ -1390,6 +1457,340 @@
         });
 
         boot();
+    </script>
+
+    <!-- ====================================================
+         新年背景脚本 · 组合模式（烟花 + 纸屑）
+         独立脚本，不影响上面的任何逻辑
+         ==================================================== -->
+    <script>
+    (function () {
+        'use strict';
+
+        var reduceMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        if (reduceMQ && reduceMQ.matches) return;
+
+        var canvasFw = document.getElementById('fx-fireworks');
+        var canvasCf = document.getElementById('fx-confetti');
+        if (!canvasFw && !canvasCf) return;
+
+        var ctxFw = canvasFw && canvasFw.getContext ? canvasFw.getContext('2d') : null;
+        var ctxCf = canvasCf && canvasCf.getContext ? canvasCf.getContext('2d') : null;
+        if (!ctxFw && !ctxCf) return;
+
+        function buildConfig() {
+            var w = window.innerWidth || 1024;
+            var mobile = w < 768;
+            return mobile ? {
+                dprCap: 1.5,
+                fwMaxParts: 160,
+                fwInterval: [2200, 3600],
+                fwBurst: [20, 28],
+                fwSpeedScale: 0.85,
+                cfMax: 36,
+                cfInterval: [480, 860]
+            } : {
+                dprCap: 2,
+                fwMaxParts: 340,
+                fwInterval: [1500, 2600],
+                fwBurst: [26, 38],
+                fwSpeedScale: 1,
+                cfMax: 84,
+                cfInterval: [300, 560]
+            };
+        }
+        var CFG = buildConfig();
+
+        var COLORS = ['#ff2a2a', '#ff6b6b', '#ffb347', '#ffd166', '#ffd700', '#ff69b4', '#ffffff'];
+        function pickColor() { return COLORS[(Math.random() * COLORS.length) | 0]; }
+
+        var fwSize = { w: 0, h: 0, dpr: 0 };
+        var cfSize = { w: 0, h: 0, dpr: 0 };
+
+        function sizeOne(cv, ctx, store) {
+            if (!cv || !ctx) return;
+            var w = cv.clientWidth || 0;
+            var h = cv.clientHeight || 0;
+            if (w < 2 || h < 2) return;
+            var dpr = Math.min(window.devicePixelRatio || 1, CFG.dprCap);
+            if (store.w === w && store.h === h && store.dpr === dpr) return;
+            store.w = w;
+            store.h = h;
+            store.dpr = dpr;
+            cv.width = Math.round(w * dpr);
+            cv.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function resizeAll() {
+            sizeOne(canvasFw, ctxFw, fwSize);
+            sizeOne(canvasCf, ctxCf, cfSize);
+        }
+        resizeAll();
+
+        var resizeTimer = 0;
+        function onResize() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () {
+                var next = buildConfig();
+                if (next.dprCap !== CFG.dprCap) {
+                    CFG = next;
+                    fwSize.dpr = 0;
+                    cfSize.dpr = 0;
+                }
+                resizeAll();
+            }, 180);
+        }
+
+        if (typeof ResizeObserver !== 'undefined') {
+            var ro = new ResizeObserver(onResize);
+            if (canvasFw) ro.observe(canvasFw);
+            if (canvasCf) ro.observe(canvasCf);
+        }
+        window.addEventListener('resize', onResize, { passive: true });
+        window.addEventListener('orientationchange', onResize, { passive: true });
+
+        var running = false;
+        var rafId = 0;
+        var lastT = 0;
+
+        var fwRockets = [];
+        var fwParts = [];
+        var nextFwAt = 0;
+
+        var cfItems = [];
+        var nextCfAt = 0;
+
+        function launchFirework() {
+            if (!ctxFw || fwSize.w < 2) return;
+            if (fwParts.length + fwRockets.length * 20 > CFG.fwMaxParts) return;
+
+            var W = fwSize.w;
+            var H = fwSize.h;
+            var targetY = H * (0.13 + Math.random() * 0.28);
+            var startX = W * (0.16 + Math.random() * 0.68);
+            var rise = H + 8 - targetY;
+            var duration = 900 + Math.random() * 500;
+
+            fwRockets.push({
+                x: startX,
+                y: H + 8,
+                ty: targetY,
+                vx: (Math.random() - 0.5) * 0.06,
+                vy: -(rise / duration),
+                color: pickColor(),
+                big: Math.random() < 0.2
+            });
+        }
+
+        function explodeFirework(r) {
+            var n = CFG.fwBurst[0] + Math.floor(Math.random() * (CFG.fwBurst[1] - CFG.fwBurst[0] + 1));
+            var base = (r.big ? 3.2 : 2.4) * CFG.fwSpeedScale;
+
+            for (var i = 0; i < n; i++) {
+                var ang = (Math.PI * 2 * i) / n + Math.random() * 0.3;
+                var sp = base * (0.45 + Math.random() * 0.8);
+                fwParts.push({
+                    x: r.x,
+                    y: r.y,
+                    vx: Math.cos(ang) * sp,
+                    vy: Math.sin(ang) * sp,
+                    life: 1,
+                    decay: 0.009 + Math.random() * 0.011,
+                    color: r.color,
+                    size: 1 + Math.random() * 1.5
+                });
+            }
+
+            if (fwParts.length > CFG.fwMaxParts) {
+                fwParts.splice(0, fwParts.length - CFG.fwMaxParts);
+            }
+        }
+
+        function updateFireworks(dt, t) {
+            if (!ctxFw || fwSize.w < 2) return;
+
+            var ctx = ctxFw;
+            var W = fwSize.w;
+            var H = fwSize.h;
+
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0,0,0,' + (CFG.dprCap <= 1.5 ? 0.2 : 0.16) + ')';
+            ctx.fillRect(0, 0, W, H);
+            ctx.globalCompositeOperation = 'lighter';
+
+            if (t >= nextFwAt) {
+                nextFwAt = t + CFG.fwInterval[0] + Math.random() * (CFG.fwInterval[1] - CFG.fwInterval[0]);
+                launchFirework();
+            }
+
+            var k = dt / 16.6667;
+            if (k > 3) k = 3;
+            if (k < 0) k = 1;
+
+            for (var i = fwRockets.length - 1; i >= 0; i--) {
+                var r = fwRockets[i];
+                r.x += r.vx * dt;
+                r.y += r.vy * dt;
+
+                ctx.globalAlpha = 0.95;
+                ctx.fillStyle = r.color;
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, 1.6, 0, 6.283);
+                ctx.fill();
+
+                ctx.globalAlpha = 0.22;
+                ctx.beginPath();
+                ctx.arc(r.x, r.y + 9, 1.4, 0, 6.283);
+                ctx.fill();
+
+                if (r.y <= r.ty) {
+                    explodeFirework(r);
+                    fwRockets.splice(i, 1);
+                }
+            }
+
+            var damp = 1 - 0.015 * k;
+            for (var j = fwParts.length - 1; j >= 0; j--) {
+                var p = fwParts[j];
+                p.vx *= damp;
+                p.vy = p.vy * damp + 0.035 * k;
+                p.x += p.vx * k;
+                p.y += p.vy * k;
+                p.life -= p.decay * k;
+
+                if (p.life <= 0 || p.y > H + 24 || p.x < -50 || p.x > W + 50) {
+                    fwParts.splice(j, 1);
+                    continue;
+                }
+
+                var a = p.life;
+                ctx.globalAlpha = a;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size * (0.35 + a * 0.8), 0, 6.283);
+                ctx.fill();
+
+                ctx.globalAlpha = a * 0.2;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size * 2.6, 0, 6.283);
+                ctx.fill();
+            }
+
+            ctx.globalAlpha = 1;
+        }
+
+        function spawnConfetti() {
+            if (!ctxCf || cfSize.w < 2) return;
+            if (cfItems.length >= CFG.cfMax) return;
+
+            var W = cfSize.w;
+            cfItems.push({
+                x: Math.random() * W,
+                y: -20,
+                w: 5 + Math.random() * 6,
+                h: 8 + Math.random() * 9,
+                vx: (Math.random() - 0.5) * 0.8,
+                vy: 0.9 + Math.random() * 1.2,
+                rot: Math.random() * 6.283,
+                vr: (Math.random() - 0.5) * 0.12,
+                sway: Math.random() * 6.283,
+                color: pickColor()
+            });
+        }
+
+        function updateConfetti(dt, t) {
+            if (!ctxCf || cfSize.w < 2) return;
+
+            var ctx = ctxCf;
+            var W = cfSize.w;
+            var H = cfSize.h;
+
+            var k = dt / 16.6667;
+            if (k > 3) k = 3;
+            if (k < 0) k = 1;
+
+            ctx.clearRect(0, 0, W, H);
+
+            if (t >= nextCfAt) {
+                nextCfAt = t + CFG.cfInterval[0] + Math.random() * (CFG.cfInterval[1] - CFG.cfInterval[0]);
+                spawnConfetti();
+            }
+
+            for (var i = cfItems.length - 1; i >= 0; i--) {
+                var p = cfItems[i];
+                p.sway += 0.022 * k;
+                p.x += (p.vx + Math.sin(p.sway) * 0.5) * k;
+                p.y += p.vy * k;
+                p.rot += p.vr * k;
+
+                if (p.y > H + 30 || p.x < -40 || p.x > W + 40) {
+                    cfItems.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.globalAlpha = 0.88;
+                ctx.fillStyle = p.color;
+                var squash = 0.55 + 0.45 * Math.abs(Math.cos(p.rot));
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * squash);
+                ctx.restore();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function loop(t) {
+            if (!running) return;
+            rafId = requestAnimationFrame(loop);
+
+            var dt = lastT ? (t - lastT) : 16.6667;
+            if (dt > 64) dt = 64;
+            if (dt <= 0) dt = 16.6667;
+            lastT = t;
+
+            updateFireworks(dt, t);
+            updateConfetti(dt, t);
+        }
+
+        function start() {
+            if (running) return;
+            running = true;
+            lastT = 0;
+
+            var now = performance.now();
+            nextFwAt = now + 700 + Math.random() * 500;
+            nextCfAt = now + 250;
+
+            rafId = requestAnimationFrame(loop);
+        }
+
+        function stop() {
+            running = false;
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = 0;
+            lastT = 0;
+        }
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) stop();
+            else start();
+        }, false);
+
+        window.addEventListener('pagehide', stop, false);
+        window.addEventListener('pageshow', function () {
+            if (!document.hidden) start();
+        }, false);
+
+        if (!document.hidden) {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () { start(); }, { once: true });
+            } else {
+                start();
+            }
+        }
+    })();
     </script>
 </body>
 </html>
